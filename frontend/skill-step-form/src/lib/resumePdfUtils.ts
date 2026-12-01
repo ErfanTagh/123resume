@@ -732,6 +732,22 @@ function addSinglePageClassToHTML(html: string): string {
 /**
  * Download PDF from resume HTML (from DOM element)
  */
+// Accounts exempt from the "Made with 123resume" PDF footer (custom-branding
+// grant). Gated by user id so no email ends up in the shipped bundle.
+const BRANDING_EXEMPT_USER_IDS = new Set<number>([46]);
+
+/** True when the signed-in account may download PDFs without the branding footer. */
+function shouldHideResumeBranding(): boolean {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw) return false;
+    const user = JSON.parse(raw);
+    return typeof user?.id === 'number' && BRANDING_EXEMPT_USER_IDS.has(user.id);
+  } catch {
+    return false;
+  }
+}
+
 async function downloadPDFFromHTML(
   resumeId: string,
   resumeHTML: string,
@@ -742,15 +758,29 @@ async function downloadPDFFromHTML(
   // number and is rendered as @page generated content (not a DOM text node),
   // so no PDF viewer turns it into a clickable link. The ".de" is dropped so
   // the line can never be auto-linkified into a URL that navigates away.
+  // Exempt accounts (custom branding) get no footer at all.
+  const hideBranding = shouldHideResumeBranding();
   const madeWithLabel = getMadeWithLabel(options?.resumeLanguage || i18n.language)
     .replace(/123resume\.de/gi, '123resume');
   const madeWithCss = madeWithLabel.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  // Branding footer injected into @page. Empty for exempt accounts, which then
+  // keep whatever footer (if any) the template itself defines.
+  const brandingFooterCss = hideBranding ? '' : `
+      @bottom-center {
+        content: "${madeWithCss}";
+        font-size: 8px;
+        color: #9ca3af;
+        opacity: 0.85;
+      }`;
   // Templates print a page number via `@bottom-center { content: counter(page) }`
-  // in their own <style>; swap every such footer for the branding line.
-  resumeHTML = resumeHTML.replace(
-    /content:\s*counter\(page\)\s*;?/g,
-    `content: "${madeWithCss}";`
-  );
+  // in their own <style>; swap every such footer for the branding line. Exempt
+  // accounts keep the template's own footer (page number) untouched.
+  if (!hideBranding) {
+    resumeHTML = resumeHTML.replace(
+      /content:\s*counter\(page\)\s*;?/g,
+      `content: "${madeWithCss}";`
+    );
+  }
 
   // Get all stylesheets from the current page (includes Tailwind CSS)
   const pageStylesheets = getAllStylesheets();
@@ -787,13 +817,7 @@ async function downloadPDFFromHTML(
       padding: 0 !important;
       size: A4;
       background: var(--pdf-background) !important;
-      /* Branding line via @bottom-center if not already set by template */
-      @bottom-center {
-        content: "${madeWithCss}";
-        font-size: 8px;
-        color: #9ca3af;
-        opacity: 0.85;
-      }
+      /* Branding line via @bottom-center if not already set by template */${brandingFooterCss}
     }
     @page :first {
       margin-top: 0 !important;
@@ -844,13 +868,7 @@ async function downloadPDFFromHTML(
       @page {
         size: A4;
         background: var(--pdf-background) !important;
-        /* Branding line via @bottom-center if not already set by template */
-        @bottom-center {
-          content: "${madeWithCss}";
-          font-size: 8px;
-          color: #9ca3af;
-          opacity: 0.85;
-        }
+        /* Branding line via @bottom-center if not already set by template */${brandingFooterCss}
       }
       html, body {
         margin: 0 !important;

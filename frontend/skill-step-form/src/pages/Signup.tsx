@@ -202,9 +202,9 @@ export default function Signup() {
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background flex items-center justify-center py-12 px-4">
       <Card className="w-full max-w-md p-8 shadow-elevated">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <UserPlus className="w-8 h-8 text-primary" />
-          </div>
+          <Link to="/" className="mb-6 inline-flex" aria-label="123Resume home">
+            <img src="/logo.png" alt="123Resume" className="h-11 w-auto sm:h-12" />
+          </Link>
           <h1 className="text-3xl font-bold mb-2">Create Account</h1>
           <p className="text-muted-foreground">Sign up to start building your resume</p>
         </div>

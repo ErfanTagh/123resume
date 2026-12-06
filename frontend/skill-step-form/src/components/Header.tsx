@@ -73,7 +73,7 @@ export const Header = () => {
             <img
               src="/logo.png"
               alt="123Resume Logo"
-              className="h-[22px] w-auto shrink-0 object-contain sm:h-[33px] md:h-[41px]"
+              className="h-[29px] w-auto shrink-0 object-contain sm:h-[42px] md:h-[48px]"
             />
           </Link>
         </div>

@@ -84,7 +84,7 @@ https://123resume.de
                 <table role="presentation" style="width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <tr>
                         <td style="padding: 32px 40px 24px; text-align: center; background-color: #ffffff; border-radius: 12px 12px 0 0;">
-                            <a href="https://123resume.de" style="text-decoration: none;"><img src="https://123resume.de/logo.png" width="240" height="46" alt="123Resume" style="display: inline-block; width: 240px; height: auto; border: 0;"></a>
+                            <a href="https://123resume.de" style="text-decoration: none;"><img src="https://123resume.de/logo.png" width="240" height="59" alt="123Resume" style="display: inline-block; width: 240px; height: auto; border: 0;"></a>
                         </td>
                     </tr>
                     <tr>

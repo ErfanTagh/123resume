@@ -34,13 +34,13 @@ def _build_new_user_email(user, provider, pending=False):
     except Exception:
         total_users = None
 
-    subject = f"🎉 New signup: {user.username} joined 123Resume"
+    subject = f"🎉 123Resume just got a new user: {user.username}"
 
     milestone = ""
     if total_users:
         milestone = f"\nThat makes {total_users} people building resumes with 123Resume."
 
-    plain_message = f"""Great news - someone new just joined 123Resume!
+    plain_message = f"""Great news - 123Resume just got a new user!
 
 Username:   {user.username}
 Name:       {full_name}
@@ -62,9 +62,9 @@ https://123resume.de
         total_block = f"""
                             <table role="presentation" style="width: 100%; margin: 28px 0 8px;">
                                 <tr>
-                                    <td style="text-align: center; padding: 20px; background-color: #ecfdf5; border-radius: 8px;">
-                                        <p style="margin: 0; font-size: 32px; font-weight: 700; color: #059669;">{total_users}</p>
-                                        <p style="margin: 4px 0 0; font-size: 14px; color: #047857;">people are now building resumes with 123Resume</p>
+                                    <td style="text-align: center; padding: 20px; background-color: #fdf2f6; border-radius: 12px;">
+                                        <p style="margin: 0; font-size: 34px; font-weight: 800; color: #5b2a86;">{total_users}</p>
+                                        <p style="margin: 4px 0 0; font-size: 14px; color: #c0265a;">people are now building resumes with 123Resume</p>
                                     </td>
                                 </tr>
                             </table>"""
@@ -81,17 +81,22 @@ https://123resume.de
     <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f4f4f4;">
         <tr>
             <td style="padding: 20px 0;">
-                <table role="presentation" style="width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <table role="presentation" style="width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <tr>
-                        <td style="padding: 40px 40px 30px; text-align: center; background-color: #10b981; border-radius: 8px 8px 0 0;">
-                            <p style="margin: 0 0 8px; font-size: 40px;">🎉</p>
-                            <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 600;">A new user just signed up!</h1>
+                        <td style="padding: 32px 40px 24px; text-align: center; background-color: #ffffff; border-radius: 12px 12px 0 0;">
+                            <a href="https://123resume.de" style="text-decoration: none;"><img src="https://123resume.de/logo.png" width="240" height="46" alt="123Resume" style="display: inline-block; width: 240px; height: auto; border: 0;"></a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td bgcolor="#8b2c74" style="padding: 32px 40px; text-align: center; background-color: #8b2c74; background-image: linear-gradient(90deg, #5b2a86, #ed2d5f);">
+                            <p style="margin: 0 0 6px; font-size: 40px;">🎉</p>
+                            <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700;">123Resume just got a new user!</h1>
                         </td>
                     </tr>
                     <tr>
                         <td style="padding: 30px 40px 10px;">
                             <p style="margin: 0 0 24px; font-size: 16px; color: #333333;">
-                                Welcome aboard, <strong style="color: #059669;">{_esc(user.username)}</strong> - your community keeps growing.
+                                Welcome aboard, <strong style="color: #5b2a86;">{_esc(user.username)}</strong> - the 123Resume community keeps growing.
                             </p>
                             <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 15px;">
                                 <tr>
@@ -112,7 +117,7 @@ https://123resume.de
                                 </tr>
                                 <tr>
                                     <td style="padding: 10px 0; color: #666666; border-top: 1px solid #f1f1f1;">Status</td>
-                                    <td style="padding: 10px 0; color: {'#b45309' if pending else '#059669'}; font-weight: 600; border-top: 1px solid #f1f1f1;">{_esc(status)}</td>
+                                    <td style="padding: 10px 0; color: {'#b45309' if pending else '#5b2a86'}; font-weight: 600; border-top: 1px solid #f1f1f1;">{_esc(status)}</td>
                                 </tr>
                                 <tr>
                                     <td style="padding: 10px 0; color: #666666; border-top: 1px solid #f1f1f1;">Joined</td>
@@ -122,10 +127,10 @@ https://123resume.de
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding: 20px 40px; background-color: #f8f9fa; border-top: 1px solid #e9ecef; border-radius: 0 0 8px 8px;">
+                        <td style="padding: 20px 40px; background-color: #f8f9fa; border-top: 1px solid #e9ecef; border-radius: 0 0 12px 12px;">
                             <p style="margin: 0; font-size: 12px; color: #999999; text-align: center;">
                                 Sent automatically by 123Resume<br><br>
-                                <a href="https://123resume.de" style="color: #10b981; text-decoration: none;">123resume.de</a>
+                                <a href="https://123resume.de" style="color: #ed2d5f; text-decoration: none; font-weight: 600;">123resume.de</a>
                             </p>
                         </td>
                     </tr>

@@ -130,7 +130,7 @@ https://123resume.de
                         <td style="padding: 20px 40px; background-color: #f8f9fa; border-top: 1px solid #e9ecef; border-radius: 0 0 12px 12px;">
                             <p style="margin: 0; font-size: 12px; color: #999999; text-align: center;">
                                 Sent automatically by 123Resume<br><br>
-                                <a href="https://123resume.de" style="color: #ed2d5f; text-decoration: none; font-weight: 600;">123resume.de</a>
+                                <a href="https://123resume.de" style="color: #ed2d5f; text-decoration: none; font-size: 28px; font-weight: 800; letter-spacing: -0.3px;">123resume.de</a>
                             </p>
                         </td>
                     </tr>

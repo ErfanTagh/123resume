@@ -939,7 +939,7 @@ def _claude_connector_announcement_html(greet: str) -> str:
           <tr>
             <td style="padding:28px 28px 12px;text-align:center;">
               <a href="https://123resume.de" style="text-decoration:none;">
-                <img src="https://123resume.de/logoo.png" alt="123Resume" width="132" height="34" style="display:inline-block;border:0;height:34px;width:auto;"/>
+                <img src="https://123resume.de/logo.png" alt="123Resume" width="146" height="36" style="display:inline-block;border:0;height:36px;width:auto;"/>
               </a>
             </td>
           </tr>
@@ -1140,7 +1140,7 @@ def _apply_streak_announcement_html(greet: str) -> str:
           <tr>
             <td style="padding:28px 28px 8px;text-align:center;">
               <a href="https://123resume.de" style="text-decoration:none;">
-                <img src="https://123resume.de/logoo.png" alt="123Resume" width="132" height="34" style="display:inline-block;border:0;height:34px;width:auto;"/>
+                <img src="https://123resume.de/logo.png" alt="123Resume" width="146" height="36" style="display:inline-block;border:0;height:36px;width:auto;"/>
               </a>
             </td>
           </tr>
@@ -1309,7 +1309,7 @@ def _germany_blog_announcement_html(greet: str) -> str:
           <tr>
             <td style="padding:28px 28px 8px;text-align:center;">
               <a href="https://123resume.de" style="text-decoration:none;">
-                <img src="https://123resume.de/logoo.png" alt="123Resume" width="132" height="34" style="display:inline-block;border:0;height:34px;width:auto;"/>
+                <img src="https://123resume.de/logo.png" alt="123Resume" width="146" height="36" style="display:inline-block;border:0;height:36px;width:auto;"/>
               </a>
             </td>
           </tr>
@@ -1526,7 +1526,7 @@ def _extension_announcement_html(greet: str) -> str:
           <tr>
             <td style="padding:28px 28px 8px;text-align:center;">
               <a href="https://123resume.de" style="text-decoration:none;">
-                <img src="https://123resume.de/logoo.png" alt="123Resume" width="132" height="34" style="display:inline-block;border:0;height:34px;width:auto;"/>
+                <img src="https://123resume.de/logo.png" alt="123Resume" width="146" height="36" style="display:inline-block;border:0;height:36px;width:auto;"/>
               </a>
             </td>
           </tr>
@@ -1743,7 +1743,7 @@ def _job_suggestions_announcement_html(greet: str) -> str:
           <tr>
             <td style="padding:28px 28px 8px;text-align:center;">
               <a href="https://123resume.de" style="text-decoration:none;">
-                <img src="https://123resume.de/logoo.png" alt="123Resume" width="132" height="34" style="display:inline-block;border:0;height:34px;width:auto;"/>
+                <img src="https://123resume.de/logo.png" alt="123Resume" width="146" height="36" style="display:inline-block;border:0;height:36px;width:auto;"/>
               </a>
             </td>
           </tr>

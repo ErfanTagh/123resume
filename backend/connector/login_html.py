@@ -23,7 +23,7 @@ def render_login_page(*, state: str, error: str, site_url: str) -> str:
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Login — 123Resume</title>
-  <link rel="icon" href="{site}/logoo.png"/>
+  <link rel="icon" href="{site}/resume-icon.svg" type="image/svg+xml"/>
   <style>
     :root {{
       --background: hsl(28 33% 98%);
@@ -158,7 +158,7 @@ def render_login_page(*, state: str, error: str, site_url: str) -> str:
   <main class="card">
     <div class="brand">
       <a href="{site}/" target="_blank" rel="noopener">
-        <img src="{site}/logoo.png" alt="123Resume" width="140" height="36"
+        <img src="{site}/logo.png" alt="123Resume" width="146" height="36"
              onerror="this.parentElement.style.display='none'"/>
       </a>
     </div>

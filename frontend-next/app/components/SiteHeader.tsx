@@ -12,12 +12,12 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center" aria-label={`${SITE.name} home`}>
           <Image
-            src="/logoo.png"
+            src="/logo.png"
             alt={`${SITE.name} logo`}
-            width={140}
-            height={40}
+            width={812}
+            height={200}
             priority
-            className="h-9 w-auto sm:h-10"
+            className="h-8 w-auto sm:h-9"
           />
         </Link>
 

@@ -35,11 +35,11 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-content gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
         <div>
           <Image
-            src="/logoo.png"
+            src="/logo.png"
             alt={`${SITE.name} logo`}
-            width={140}
-            height={40}
-            className="h-9 w-auto"
+            width={812}
+            height={200}
+            className="h-8 w-auto"
           />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">{SITE.tagline}</p>
         </div>

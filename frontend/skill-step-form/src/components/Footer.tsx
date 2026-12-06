@@ -12,9 +12,9 @@ export const Footer = () => {
           <div className="col-span-2 sm:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity">
               <img 
-                src="/logo-white.jpg" 
-                alt="123Resume Logo" 
-                className="h-14 sm:h-16 md:h-20 w-auto flex-shrink-0 object-contain"
+                src="/logo.png"
+                alt="123Resume Logo"
+                className="h-10 sm:h-11 md:h-12 w-auto flex-shrink-0 object-contain"
               />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">

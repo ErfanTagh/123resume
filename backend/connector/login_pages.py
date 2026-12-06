@@ -151,7 +151,7 @@ async def login_social_start(request: Request) -> Response:
 </style></head>
 <body>
 <div class="box">
-  <img src="{site}/logoo.png" alt="123Resume" width="120" height="40"
+  <img src="{site}/logo.png" alt="123Resume" width="130" height="32"
        onerror="this.style.display='none'"/>
   <div class="spin" aria-hidden="true"></div>
   <p>Continuing with {prov}…</p>

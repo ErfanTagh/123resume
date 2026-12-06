@@ -71,9 +71,9 @@ export const Header = () => {
           )}
           <Link to="/" className="flex shrink-0 items-center no-underline">
             <img
-              src="/logoo.png"
+              src="/logo.png"
               alt="123Resume Logo"
-              className="h-10 w-auto shrink-0 object-contain sm:h-12 md:h-14"
+              className="h-[22px] w-auto shrink-0 object-contain sm:h-[33px] md:h-[41px]"
             />
           </Link>
         </div>

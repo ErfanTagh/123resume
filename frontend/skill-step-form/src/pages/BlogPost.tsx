@@ -484,7 +484,7 @@ const BlogPost = () => {
               {/* Watermark */}
               <div className="absolute bottom-3 right-3 flex items-center gap-2 bg-white px-2 py-1.5 rounded-lg shadow-md">
                 <img
-                  src="/logoo.png"
+                  src="/logo.png"
                   alt="123Resume Logo"
                   className="h-6 w-auto object-contain"
                 />

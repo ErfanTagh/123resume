@@ -8,16 +8,20 @@
     "groups": {
       "review": "AI review & score",
       "match": "Job matching & tailoring",
-      "writing": "AI writing help"
+      "writing": "AI writing help",
+      "download": "PDF downloads"
     },
     "upgrade": {
       "limitTitle": "You've reached this month's free limit for {{feature}}",
-      "limitBody": "The Free plan includes {{limit}} uses per month, and they start again on {{date}}. Pro makes AI review, job matching and writing help unlimited for {{price}}/month.",
+      "limitBody": "The Free plan includes {{limit}} per month, and they start again on {{date}}. Pro makes downloads and every AI feature unlimited, and unlocks all 8 templates, for {{price}}/month.",
       "proFeatureTitle": {
         "job_tracker": "The job tracker is part of Pro",
-        "job_suggestions": "Job suggestions are part of Pro"
+        "job_suggestions": "Job suggestions are part of Pro",
+        "claude_connector": "The Claude connector is part of Pro"
       },
-      "proFeatureBody": "Pro adds the job tracker, job suggestions and unlimited AI review, job matching and writing help, for {{price}}/month.",
+      "proFeatureBody": "Pro adds the job tracker, job suggestions, the Claude connector, all 8 templates and unlimited downloads and AI, for {{price}}/month.",
+      "templateTitle": "{{name}} is a Pro template",
+      "templateBody": "Download it with Pro for {{price}}/month, together with all 8 templates, unlimited downloads and unlimited AI. Or switch to Classic, Minimal or LaTeX to download for free.",
       "portfolioTitle": "Portfolio websites come with Pro + Coaching",
       "portfolioBody": "Publish your resume as your own website and get a weekly 1:1 call with Erfan, for {{price}}/month.",
       "ctaPro": "Upgrade to Pro",
@@ -29,7 +33,7 @@
       "title": "Welcome to {{plan}}!",
       "pending": "Activating your plan. This takes a few seconds…",
       "delayed": "Your payment went through. If your plan doesn't show yet, reload this page in a minute.",
-      "proBody": "Your payment went through. AI review, job matching and writing help are now unlimited.",
+      "proBody": "Your payment went through. All templates, unlimited downloads and AI, the job tracker, job suggestions and the Claude connector are now yours.",
       "coachBody": "Erfan will email you within 24 hours to schedule your first weekly call. Your portfolio website is unlocked too.",
       "receipt": "Lemon Squeezy has emailed you the receipt.",
       "toResumes": "Go to my resumes",
@@ -41,7 +45,7 @@
       "renews": "Renews on {{date}}",
       "ends": "Active until {{date}}, then Free",
       "pastDue": "Your last payment failed. Please update your payment method.",
-      "usageTitle": "AI uses this month",
+      "usageTitle": "Used this month",
       "usageOf": "{{used}} of {{limit}}",
       "unlimited": "Unlimited",
       "resets": "Free uses start again on {{date}}.",
@@ -156,6 +160,7 @@
     "badgeATS": "ATS",
     "badgeNew": "New",
     "badgeEuropean": "EU format",
+    "badgePro": "Pro",
     "viewAllTemplates": "View all templates",
     "templatesScrollHint": "Swipe sideways, or tap the arrows on the preview, to see more templates",
     "templatesCarouselPrev": "Previous templates",
@@ -568,6 +573,7 @@
         "prism": ["Angled geometric header with bold accent shapes", "Sidebar for contact details and skills", "Photo in the header"]
       },
       "switchLater": "Free to start. You can switch template and color anytime in the editor.",
+      "proTemplateNote": "A Pro template: build your resume for free, and download it with Pro. Classic, Minimal and LaTeX are free to download.",
       "useRecommended": "Continue with {{name}}",
       "alternatesTitle": "Other strong options",
       "alternatesHint": "Tap one to see why it could fit you.",
@@ -1424,9 +1430,16 @@
     "pricing": {
       "badge": "Pricing",
       "title": "Land the job faster",
-      "subtitle": "Build your resume for free. Upgrade for job tools and unlimited AI help, or get a coach who checks in on you every week.",
+      "titleAccent": "faster",
+      "subtitle": "Build your resume for free. Go Pro for every template, unlimited downloads and AI, and the tools that find and track jobs for you.",
+      "trust": [
+        "Cancel anytime",
+        "Secure checkout by Lemon Squeezy",
+        "Prices include VAT"
+      ],
       "perMonth": "/month",
       "forever": "forever",
+      "perDay": "About {{price}} a day",
       "vatNote": "Prices include VAT. Billed monthly, cancel anytime.",
       "mostPopular": "Most popular",
       "personal": "Personal coaching",
@@ -1436,42 +1449,56 @@
       "plans": {
         "free": {
           "name": "Free",
-          "tagline": "Everything you need to build a great resume.",
+          "tagline": "Try 123Resume and build a simple resume.",
           "cta": "Start for free",
           "features": [
-            "Unlimited resumes",
-            "All 8 professional templates",
-            "PDF download",
-            "Cover letters",
+            "Unlimited resumes and cover letters",
+            "3 simple templates: Classic, Minimal, LaTeX",
+            "3 PDF downloads per month",
             "3 AI reviews, 3 job matches and 3 AI writing helps per month"
+          ],
+          "missing": [
+            "No premium templates",
+            "No unlimited downloads or AI",
+            "No job tracker or Chrome extension",
+            "No job suggestions",
+            "No Claude connector",
+            "No personal coaching"
           ]
         },
         "pro": {
           "name": "Pro",
-          "tagline": "Find jobs, track them, and polish every application.",
+          "tagline": "Everything you need to find, apply to and track jobs.",
           "cta": "Get Pro",
+          "intro": "Everything in Free, plus:",
           "features": [
-            "Everything in Free",
+            "All 8 templates, including 5 premium designs",
+            "Unlimited PDF downloads",
+            "Unlimited AI review, job matching & writing help",
             "Job tracker, with the Chrome extension",
             "Job suggestions matched to your resume",
-            "Unlimited AI review & score",
-            "Unlimited job matching & tailoring",
-            "Unlimited AI writing: bullet ideas, rewrites, translation, resume import"
+            "Claude connector: edit your resume and track jobs right from Claude"
           ]
         },
         "coach": {
           "name": "Pro + Coaching",
           "tagline": "A personal coach in your corner, every week.",
           "cta": "Get coaching",
+          "intro": "Everything in Pro, plus:",
           "features": [
-            "Everything in Pro",
             "A weekly 1:1 call with Erfan, founder of 123Resume",
             "Personal feedback on your resume and applications",
             "Your own portfolio website"
           ]
         }
       },
+      "templates": {
+        "badge": "Premium designs",
+        "title": "5 premium templates, only in Pro",
+        "subtitle": "Stand out with designs recruiters remember. Free includes Classic, Minimal and LaTeX."
+      },
       "why": {
+        "badge": "What you get",
         "title": "Why go Pro?",
         "items": [
           {
@@ -1480,7 +1507,11 @@
           },
           {
             "title": "Tailor every application",
-            "body": "Paste a job ad, see how well you match and get concrete edits for that role. Free includes 3 per month, Pro has no limit."
+            "body": "Paste a job ad, see how well you match and get concrete edits for that role, as often as you like."
+          },
+          {
+            "title": "Let Claude do the work",
+            "body": "Connect 123Resume to Claude. Ask it to rewrite a section, tailor your resume to a job or log an application, and it's done in your account."
           },
           {
             "title": "Know your resume is ready",
@@ -1489,26 +1520,39 @@
           {
             "title": "Write faster",
             "body": "AI bullet ideas, rewrites and English ⇄ German translation whenever you need them, without counting."
+          },
+          {
+            "title": "Download as often as you need",
+            "body": "A new version for every application, in any of the 8 templates, with no monthly cap."
           }
         ]
       },
       "compare": {
+        "badge": "Side by side",
         "title": "Compare plans",
         "feature": "Feature",
-        "perMonthShort": "{{count}} per month",
-        "unlimited": "Unlimited",
+        "values": {
+          "limited": "3 per month",
+          "unlimited": "Unlimited",
+          "templatesFree": "3 simple",
+          "templatesAll": "All 8"
+        },
         "rows": {
-          "resumes": "Resumes, all 8 templates, PDF download",
-          "coverLetters": "Cover letters",
-          "tracker": "Job tracker and job suggestions",
+          "resumes": "Resumes and cover letters",
+          "templates": "Templates",
+          "downloads": "PDF downloads",
           "review": "AI review & score",
           "match": "Job matching & tailoring",
           "writing": "AI writing help",
+          "tracker": "Job tracker and Chrome extension",
+          "suggestions": "Job suggestions",
+          "connector": "Claude connector",
           "portfolio": "Portfolio website",
           "coaching": "Weekly 1:1 coaching call"
         }
       },
       "faq": {
+        "badge": "FAQ",
         "title": "Questions",
         "items": [
           {
@@ -1516,22 +1560,27 @@
             "a": "Yes. Cancel from your profile in a few clicks. You keep your plan until the end of the month you paid for, then you're back on Free. Your resumes always stay."
           },
           {
-            "q": "What counts as an AI use?",
-            "a": "Each AI review, each job match or tailoring, and each AI writing request (bullet idea, rewrite, translation, resume import) counts once. Re-scoring an unchanged resume doesn't count. Free uses reset on the 1st of every month."
+            "q": "What counts toward the free limits?",
+            "a": "Each PDF download, each AI review, each job match or tailoring, and each AI writing request (bullet idea, rewrite, translation, resume import) counts once. Downloading or re-scoring an unchanged resume again doesn't count. Free uses start again on the 1st of every month."
+          },
+          {
+            "q": "Can I try the premium templates on Free?",
+            "a": "Yes. You can build your resume in any template for free. Downloading a premium template needs Pro; Classic, Minimal and LaTeX download on every plan."
           },
           {
             "q": "How does the coaching work?",
             "a": "After you subscribe, Erfan emails you within 24 hours to find a weekly time that suits you. Each week you go through your resume, your applications and your next steps together."
           },
           {
-            "q": "Are cover letters free?",
-            "a": "Yes. Cover letters are included in every plan, with no limit."
-          },
-          {
             "q": "Who handles the payment?",
             "a": "Payments are processed by Lemon Squeezy, our reseller. They accept cards and PayPal, charge the correct VAT and send your invoice."
           }
         ]
+      },
+      "final": {
+        "title": "Your next job is worth €7.99",
+        "body": "Every template, unlimited downloads and AI, and the tools to find and track jobs. Cancel anytime.",
+        "cta": "Get Pro now"
       }
     },
     "careers": {

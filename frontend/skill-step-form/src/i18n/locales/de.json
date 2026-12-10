@@ -8,16 +8,20 @@
     "groups": {
       "review": "KI-Bewertung",
       "match": "Job-Abgleich und Anpassung",
-      "writing": "KI-Schreibhilfe"
+      "writing": "KI-Schreibhilfe",
+      "download": "PDF-Downloads"
     },
     "upgrade": {
       "limitTitle": "Kostenlose Nutzungen für „{{feature}}“ sind diesen Monat aufgebraucht",
-      "limitBody": "Der kostenlose Plan enthält {{limit}} Nutzungen pro Monat; sie beginnen am {{date}} neu. Mit Pro nutzen Sie KI-Bewertung, Job-Abgleich und Schreibhilfe ohne Limit für {{price}}/Monat.",
+      "limitBody": "Der kostenlose Plan enthält {{limit}} pro Monat; sie beginnen am {{date}} neu. Mit Pro sind Downloads und alle KI-Funktionen unbegrenzt, und alle 8 Vorlagen sind freigeschaltet, für {{price}}/Monat.",
       "proFeatureTitle": {
         "job_tracker": "Bewerbungen verfolgen ist Teil von Pro",
-        "job_suggestions": "Jobvorschläge sind Teil von Pro"
+        "job_suggestions": "Jobvorschläge sind Teil von Pro",
+        "claude_connector": "Der Claude-Connector ist Teil von Pro"
       },
-      "proFeatureBody": "Pro bietet Bewerbungen verfolgen, Jobvorschläge sowie KI-Bewertung, Job-Abgleich und Schreibhilfe ohne Limit, für {{price}}/Monat.",
+      "proFeatureBody": "Pro bietet Bewerbungen verfolgen, Jobvorschläge, den Claude-Connector, alle 8 Vorlagen sowie unbegrenzte Downloads und KI, für {{price}}/Monat.",
+      "templateTitle": "{{name}} ist eine Pro-Vorlage",
+      "templateBody": "Mit Pro laden Sie sie für {{price}}/Monat herunter, dazu alle 8 Vorlagen, unbegrenzte Downloads und KI ohne Limit. Oder wechseln Sie zu Classic, Minimal oder LaTeX, um kostenlos herunterzuladen.",
       "portfolioTitle": "Portfolio-Websites gibt es mit Pro + Coaching",
       "portfolioBody": "Veröffentlichen Sie Ihren Lebenslauf als eigene Website und erhalten Sie ein wöchentliches 1:1-Gespräch mit Erfan, für {{price}}/Monat.",
       "ctaPro": "Auf Pro upgraden",
@@ -29,7 +33,7 @@
       "title": "Willkommen bei {{plan}}!",
       "pending": "Ihr Plan wird aktiviert. Das dauert nur ein paar Sekunden…",
       "delayed": "Ihre Zahlung ist eingegangen. Falls Ihr Plan noch nicht angezeigt wird, laden Sie die Seite in einer Minute neu.",
-      "proBody": "Ihre Zahlung ist eingegangen. KI-Bewertung, Job-Abgleich und Schreibhilfe sind jetzt unbegrenzt.",
+      "proBody": "Ihre Zahlung ist eingegangen. Alle Vorlagen, unbegrenzte Downloads und KI, Bewerbungen verfolgen, Jobvorschläge und der Claude-Connector gehören jetzt Ihnen.",
       "coachBody": "Erfan meldet sich innerhalb von 24 Stunden per E-Mail, um Ihr erstes wöchentliches Gespräch zu planen. Ihre Portfolio-Website ist ebenfalls freigeschaltet.",
       "receipt": "Lemon Squeezy hat Ihnen die Quittung per E-Mail geschickt.",
       "toResumes": "Zu meinen Lebensläufen",
@@ -41,7 +45,7 @@
       "renews": "Verlängert sich am {{date}}",
       "ends": "Aktiv bis {{date}}, danach Kostenlos",
       "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Zahlungsmethode.",
-      "usageTitle": "KI-Nutzungen diesen Monat",
+      "usageTitle": "Diesen Monat genutzt",
       "usageOf": "{{used}} von {{limit}}",
       "unlimited": "Unbegrenzt",
       "resets": "Kostenlose Nutzungen beginnen am {{date}} neu.",
@@ -156,6 +160,7 @@
     "badgeATS": "ATS",
     "badgeNew": "Neu",
     "badgeEuropean": "EU-Format",
+    "badgePro": "Pro",
     "viewAllTemplates": "Alle Vorlagen ansehen",
     "templatesScrollHint": "Wischen oder die Pfeile auf der Vorschau tippen, um weitere Vorlagen zu sehen",
     "templatesCarouselPrev": "Vorherige Vorlagen",
@@ -568,6 +573,7 @@
         "prism": ["Geometrischer, schräger Kopfbereich mit kräftigen Akzentformen", "Seitenleiste für Kontaktdaten und Kenntnisse", "Foto im Kopfbereich"]
       },
       "switchLater": "Kostenlos starten. Vorlage und Farbe können Sie im Editor jederzeit wechseln.",
+      "proTemplateNote": "Eine Pro-Vorlage: Sie erstellen Ihren Lebenslauf kostenlos und laden ihn mit Pro herunter. Classic, Minimal und LaTeX sind kostenlos herunterladbar.",
       "useRecommended": "Weiter mit {{name}}",
       "alternatesTitle": "Weitere gute Optionen",
       "alternatesHint": "Antippen, um zu sehen, warum sie zu Ihnen passen könnte.",
@@ -1424,9 +1430,16 @@
     "pricing": {
       "badge": "Preise",
       "title": "Schneller zum Job",
-      "subtitle": "Erstellen Sie Ihren Lebenslauf kostenlos. Mit einem Upgrade erhalten Sie Job-Tools und KI ohne Limit oder einen Coach, der jede Woche nach Ihnen schaut.",
+      "titleAccent": "Schneller",
+      "subtitle": "Erstellen Sie Ihren Lebenslauf kostenlos. Mit Pro erhalten Sie alle Vorlagen, unbegrenzte Downloads und KI sowie die Tools, die Jobs für Sie finden und verfolgen.",
+      "trust": [
+        "Jederzeit kündbar",
+        "Sichere Zahlung über Lemon Squeezy",
+        "Preise inkl. MwSt."
+      ],
       "perMonth": "/Monat",
       "forever": "für immer",
+      "perDay": "Rund {{price}} pro Tag",
       "vatNote": "Preise inkl. MwSt. Monatliche Abrechnung, jederzeit kündbar.",
       "mostPopular": "Am beliebtesten",
       "personal": "Persönliches Coaching",
@@ -1436,42 +1449,56 @@
       "plans": {
         "free": {
           "name": "Kostenlos",
-          "tagline": "Alles, was Sie für einen starken Lebenslauf brauchen.",
+          "tagline": "123Resume ausprobieren und einen einfachen Lebenslauf erstellen.",
           "cta": "Kostenlos starten",
           "features": [
-            "Unbegrenzt viele Lebensläufe",
-            "Alle 8 professionellen Vorlagen",
-            "PDF-Download",
-            "Anschreiben",
+            "Unbegrenzt viele Lebensläufe und Anschreiben",
+            "3 einfache Vorlagen: Classic, Minimal, LaTeX",
+            "3 PDF-Downloads pro Monat",
             "3 KI-Bewertungen, 3 Job-Abgleiche und 3 KI-Schreibhilfen pro Monat"
+          ],
+          "missing": [
+            "Keine Premium-Vorlagen",
+            "Keine unbegrenzten Downloads oder KI",
+            "Kein Bewerbungs-Tracker und keine Chrome-Erweiterung",
+            "Keine Jobvorschläge",
+            "Kein Claude-Connector",
+            "Kein persönliches Coaching"
           ]
         },
         "pro": {
           "name": "Pro",
-          "tagline": "Jobs finden, verfolgen und jede Bewerbung verbessern.",
+          "tagline": "Alles, um Jobs zu finden, sich zu bewerben und den Überblick zu behalten.",
           "cta": "Pro holen",
+          "intro": "Alles aus Kostenlos, plus:",
           "features": [
-            "Alles aus Kostenlos",
+            "Alle 8 Vorlagen, darunter 5 Premium-Designs",
+            "Unbegrenzte PDF-Downloads",
+            "Unbegrenzte KI-Bewertung, Job-Abgleich und Schreibhilfe",
             "Bewerbungen verfolgen, mit der Chrome-Erweiterung",
             "Jobvorschläge passend zu Ihrem Lebenslauf",
-            "Unbegrenzte KI-Bewertung",
-            "Unbegrenzter Job-Abgleich und Anpassung",
-            "Unbegrenzte KI-Schreibhilfe: Stichpunkte, Verbesserungen, Übersetzung, Lebenslauf-Import"
+            "Claude-Connector: Lebenslauf bearbeiten und Bewerbungen verfolgen, direkt aus Claude"
           ]
         },
         "coach": {
           "name": "Pro + Coaching",
           "tagline": "Ein persönlicher Coach an Ihrer Seite, jede Woche.",
           "cta": "Coaching holen",
+          "intro": "Alles aus Pro, plus:",
           "features": [
-            "Alles aus Pro",
             "Ein wöchentliches 1:1-Gespräch mit Erfan, dem Gründer von 123Resume",
             "Persönliches Feedback zu Ihrem Lebenslauf und Ihren Bewerbungen",
             "Ihre eigene Portfolio-Website"
           ]
         }
       },
+      "templates": {
+        "badge": "Premium-Designs",
+        "title": "5 Premium-Vorlagen, nur mit Pro",
+        "subtitle": "Heben Sie sich mit Designs ab, die Recruiter sich merken. Kostenlos enthalten sind Classic, Minimal und LaTeX."
+      },
       "why": {
+        "badge": "Das bekommen Sie",
         "title": "Warum Pro?",
         "items": [
           {
@@ -1480,7 +1507,11 @@
           },
           {
             "title": "Jede Bewerbung passend machen",
-            "body": "Fügen Sie eine Stellenanzeige ein, sehen Sie, wie gut Sie passen, und erhalten Sie konkrete Änderungen für genau diese Stelle. Kostenlos 3 pro Monat, mit Pro ohne Limit."
+            "body": "Fügen Sie eine Stellenanzeige ein, sehen Sie, wie gut Sie passen, und erhalten Sie konkrete Änderungen für genau diese Stelle, so oft Sie möchten."
+          },
+          {
+            "title": "Claude arbeiten lassen",
+            "body": "Verbinden Sie 123Resume mit Claude. Lassen Sie einen Abschnitt umschreiben, Ihren Lebenslauf an eine Stelle anpassen oder eine Bewerbung eintragen, direkt in Ihrem Konto."
           },
           {
             "title": "Wissen, dass Ihr Lebenslauf bereit ist",
@@ -1489,26 +1520,39 @@
           {
             "title": "Schneller schreiben",
             "body": "KI-Stichpunkte, Verbesserungen und Übersetzung Deutsch ⇄ Englisch, wann immer Sie sie brauchen, ohne mitzuzählen."
+          },
+          {
+            "title": "So oft herunterladen, wie Sie möchten",
+            "body": "Eine neue Version für jede Bewerbung, in jeder der 8 Vorlagen, ohne monatliches Limit."
           }
         ]
       },
       "compare": {
+        "badge": "Im Vergleich",
         "title": "Pläne vergleichen",
         "feature": "Funktion",
-        "perMonthShort": "{{count}} pro Monat",
-        "unlimited": "Unbegrenzt",
+        "values": {
+          "limited": "3 pro Monat",
+          "unlimited": "Unbegrenzt",
+          "templatesFree": "3 einfache",
+          "templatesAll": "Alle 8"
+        },
         "rows": {
-          "resumes": "Lebensläufe, alle 8 Vorlagen, PDF-Download",
-          "coverLetters": "Anschreiben",
-          "tracker": "Bewerbungen und Jobvorschläge",
+          "resumes": "Lebensläufe und Anschreiben",
+          "templates": "Vorlagen",
+          "downloads": "PDF-Downloads",
           "review": "KI-Bewertung",
           "match": "Job-Abgleich und Anpassung",
           "writing": "KI-Schreibhilfe",
+          "tracker": "Bewerbungen verfolgen und Chrome-Erweiterung",
+          "suggestions": "Jobvorschläge",
+          "connector": "Claude-Connector",
           "portfolio": "Portfolio-Website",
           "coaching": "Wöchentliches 1:1-Coaching-Gespräch"
         }
       },
       "faq": {
+        "badge": "FAQ",
         "title": "Fragen",
         "items": [
           {
@@ -1516,22 +1560,27 @@
             "a": "Ja. Sie kündigen mit wenigen Klicks in Ihrem Profil. Ihr Plan läuft bis zum Ende des bezahlten Monats, danach nutzen Sie wieder die kostenlose Version. Ihre Lebensläufe bleiben immer erhalten."
           },
           {
-            "q": "Was zählt als KI-Nutzung?",
-            "a": "Jede KI-Bewertung, jeder Job-Abgleich bzw. jede Anpassung und jede KI-Schreibhilfe (Stichpunkt, Verbesserung, Übersetzung, Lebenslauf-Import) zählt einmal. Eine erneute Bewertung eines unveränderten Lebenslaufs zählt nicht. Die kostenlosen Nutzungen beginnen am 1. jedes Monats neu."
+            "q": "Was zählt zu den kostenlosen Limits?",
+            "a": "Jeder PDF-Download, jede KI-Bewertung, jeder Job-Abgleich bzw. jede Anpassung und jede KI-Schreibhilfe (Stichpunkt, Verbesserung, Übersetzung, Lebenslauf-Import) zählt einmal. Ein erneuter Download oder eine erneute Bewertung eines unveränderten Lebenslaufs zählt nicht. Die kostenlosen Nutzungen beginnen am 1. jedes Monats neu."
+          },
+          {
+            "q": "Kann ich die Premium-Vorlagen kostenlos ausprobieren?",
+            "a": "Ja. Sie können Ihren Lebenslauf in jeder Vorlage kostenlos erstellen. Zum Herunterladen einer Premium-Vorlage brauchen Sie Pro; Classic, Minimal und LaTeX können Sie in jedem Plan herunterladen."
           },
           {
             "q": "Wie läuft das Coaching ab?",
             "a": "Nach Ihrem Abschluss meldet sich Erfan innerhalb von 24 Stunden per E-Mail, um einen wöchentlichen Termin zu finden, der Ihnen passt. Jede Woche gehen Sie gemeinsam Ihren Lebenslauf, Ihre Bewerbungen und die nächsten Schritte durch."
           },
           {
-            "q": "Sind Anschreiben kostenlos?",
-            "a": "Ja. Anschreiben sind in jedem Plan ohne Limit enthalten."
-          },
-          {
             "q": "Wer wickelt die Zahlung ab?",
             "a": "Zahlungen laufen über Lemon Squeezy, unseren Wiederverkäufer. Sie können mit Karte oder PayPal zahlen; Lemon Squeezy berechnet die richtige MwSt. und schickt Ihnen die Rechnung."
           }
         ]
+      },
+      "final": {
+        "title": "Ihr nächster Job ist 7,99 € wert",
+        "body": "Alle Vorlagen, unbegrenzte Downloads und KI sowie die Tools, um Jobs zu finden und zu verfolgen. Jederzeit kündbar.",
+        "cta": "Jetzt Pro holen"
       }
     },
     "careers": {

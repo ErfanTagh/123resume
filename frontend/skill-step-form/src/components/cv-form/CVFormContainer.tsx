@@ -211,7 +211,8 @@ export const CVFormContainer = ({ initialData, editId }: CVFormContainerProps) =
       skills: [],
       skillGroups: [{ name: "", skills: [{ skill: "" }] }],
       sectionOrder: ["summary", "workExperience", "education", "projects", "certificates", "publications", "skills", "languages", "interests"],
-      template: "modern" as const,
+      // A free template, so a new resume can be downloaded on every plan.
+      template: "classic" as const,
       // IMPORTANT: do NOT pre-populate sectionStyling for personalInfo.
       // If we set personalInfo.titleSize/bodySize here, it will "lock" the summary
       // to that size and prevent the global fontSize from having any effect.

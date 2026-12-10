@@ -7,7 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { AiGroup } from "@/lib/api";
 import { useBillingStatus } from "@/lib/billing";
 
-const GROUPS: AiGroup[] = ["review", "match", "writing"];
+const GROUPS: AiGroup[] = ["download", "review", "match", "writing"];
 
 function formatDate(value: string | null, language: string) {
   if (!value) return "";
@@ -83,7 +83,7 @@ export function BillingCard() {
 
         <div>
           <p className="mb-3 text-sm font-semibold text-foreground">{t("billing.profile.usageTitle")}</p>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {GROUPS.map((group) => {
               const { used, limit } = billing.usage[group];
               return (

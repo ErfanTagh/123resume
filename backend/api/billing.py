@@ -35,11 +35,23 @@ PLAN_PRO = "pro"
 PLAN_COACH = "coach"
 PAID_PLANS = (PLAN_PRO, PLAN_COACH)
 
-# Limited AI features, grouped the way the pricing page describes them.
+# Features the free plan gets a few uses of per month, grouped the way the
+# pricing page describes them.
 GROUP_REVIEW = "review"      # AI review & score
 GROUP_MATCH = "match"        # job matching & tailoring
 GROUP_WRITING = "writing"    # bullet ideas, improve, translate, import, assistant
-AI_GROUPS = (GROUP_REVIEW, GROUP_MATCH, GROUP_WRITING)
+GROUP_DOWNLOAD = "download"  # resume PDF downloads
+LIMITED_GROUPS = (GROUP_REVIEW, GROUP_MATCH, GROUP_WRITING, GROUP_DOWNLOAD)
+
+_LIMIT_MESSAGES = {
+    GROUP_REVIEW: "You've used this month's free AI reviews.",
+    GROUP_MATCH: "You've used this month's free job matches.",
+    GROUP_WRITING: "You've used this month's free AI writing help.",
+    GROUP_DOWNLOAD: "You've used this month's free PDF downloads.",
+}
+
+# Templates on the free plan: the simple ones. The rest need Pro to download.
+FREE_TEMPLATES = frozenset({"classic", "minimal", "latex"})
 
 # Lemon Squeezy statuses that still grant the plan. "cancelled" also does, until
 # ends_at (the period they already paid for); see _grants_plan.
@@ -122,7 +134,22 @@ def has_pro(user_id: int, sub: dict | None = None) -> bool:
 PRO_FEATURES = {
     "job_tracker": "The job tracker",
     "job_suggestions": "Job suggestions",
+    "claude_connector": "The Claude connector",
 }
+
+
+def template_allowed(user_id: int, template: str | None) -> bool:
+    return (template or "modern") in FREE_TEMPLATES or has_pro(user_id)
+
+
+def template_required_payload(template: str | None) -> dict:
+    return {
+        "error": "This template is part of Pro. Switch to Classic, Minimal or LaTeX, "
+        f"or upgrade at {settings.SITE_URL}/pricing",
+        "code": "template_requires_pro",
+        "template": template or "modern",
+        "upgrade_url": f"{settings.SITE_URL}/pricing",
+    }
 
 
 def pro_required_payload(feature: str) -> dict:
@@ -169,7 +196,7 @@ def usage_counts(user_id: int) -> dict[str, int]:
     db = _db()
     doc = db.ai_usage.find_one({"user_id": int(user_id), "month": _month_key()}) if db is not None else None
     counts = (doc or {}).get("counts") or {}
-    return {g: int(counts.get(g, 0)) for g in AI_GROUPS}
+    return {g: int(counts.get(g, 0)) for g in LIMITED_GROUPS}
 
 
 def check_ai_allowance(user_id: int, group: str) -> dict | None:
@@ -187,7 +214,8 @@ def check_ai_allowance(user_id: int, group: str) -> dict | None:
     if used < limit:
         return None
     return {
-        "error": "You've used all free AI uses for this month. Upgrade to Pro for unlimited use.",
+        "error": f"{_LIMIT_MESSAGES.get(group, 'You have reached this month’s free limit.')} "
+        "Upgrade to Pro for unlimited use.",
         "code": "ai_limit_reached",
         "group": group,
         "limit": limit,
@@ -283,7 +311,7 @@ def billing_status(user_id: int) -> dict:
         "portfolio_allowed": can_publish_portfolio(user_id),
         "pro_features": has_pro(user_id, sub),
         "usage": {
-            g: {"used": counts[g], "limit": None if plan != PLAN_FREE else limit} for g in AI_GROUPS
+            g: {"used": counts[g], "limit": None if plan != PLAN_FREE else limit} for g in LIMITED_GROUPS
         },
         "checkout_available": billing_configured(),
     }

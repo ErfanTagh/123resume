@@ -7,6 +7,7 @@ const BADGE_LABEL_KEY: Record<TemplateBadgeId, string> = {
   ats: "badgeATS",
   new: "badgeNew",
   european: "badgeEuropean",
+  pro: "badgePro",
 };
 
 /** Solid pills using site primary blue — readable on card background, not on resume preview. */
@@ -17,6 +18,7 @@ const BADGE_CLASS: Record<TemplateBadgeId, string> = {
   new: "bg-background text-primary border-2 border-primary shadow-sm",
   european:
     "bg-primary/10 text-primary border border-primary/25 shadow-sm",
+  pro: "bg-[#5b2a86] text-white border border-[#5b2a86] shadow-sm",
 };
 
 type TemplateShowcaseBadgeProps = {

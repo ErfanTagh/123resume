@@ -9,6 +9,7 @@ from django.http import HttpResponse
 from bson import ObjectId
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 from urllib.parse import urlsplit
+from ..billing import GROUP_DOWNLOAD, ai_allowance, template_allowed, template_required_payload
 import base64
 import json
 import logging
@@ -73,6 +74,7 @@ def generate_pdf_from_html(html_content: str) -> bytes:
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_DOWNLOAD)
 def generate_resume_pdf(request, resume_id):
     """
     Generate PDF for a resume
@@ -134,7 +136,14 @@ def generate_resume_pdf(request, resume_id):
                 {'error': 'Resume not found'},
                 status=status.HTTP_404_NOT_FOUND
             )
-        
+
+        # Free plan: only the simple templates can be downloaded.
+        if not template_allowed(request.user.id, resume_doc.get('template')):
+            return Response(
+                template_required_payload(resume_doc.get('template')),
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
+
         # Get HTML from request body
         html_content = request.data.get('html') or request.POST.get('html')
         

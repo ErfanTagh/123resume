@@ -107,8 +107,8 @@ Job suggestions (on the site: "Job suggestions", German "Jobvorschläge"):
   its job title and city unless you pass other keywords or a location. No daily
   cap; each job links to the company's own application form.
 
-The job tracker and job suggestions are part of the Pro plan. If a tool says so,
-tell the user and share the upgrade link from the message; don't retry.
+The connector is part of the Pro plan. If a tool says so, tell the user and
+share the upgrade link from the message; don't retry.
 - Present the best fits first (matched_skills, level_fit "fit") with their
   links. The results have no job descriptions: don't claim what a job requires
   beyond its title, ask the user to paste the ad when they want details.
@@ -152,21 +152,21 @@ async def _run(fn, *args):
     # so its message goes back as a ToolError; the SDK hides any other exception.
     try:
         user_id = _user_id()
+    except store.ConnectorError as e:
+        raise ToolError(str(e)) from e
+    await _require_pro(user_id)
+    try:
         return await anyio.to_thread.run_sync(lambda: fn(user_id, *args))
     except store.ConnectorError as e:
         raise ToolError(str(e)) from e
 
 
-async def _require_pro(feature: str) -> None:
-    """The job tracker and job suggestions are Pro features, on the website and here."""
+async def _require_pro(user_id: int) -> None:
+    """The whole connector is a Pro feature (Pro and Pro + Coaching)."""
     from api import billing
 
-    try:
-        user_id = _user_id()
-    except store.ConnectorError as e:
-        raise ToolError(str(e)) from e
     if not await anyio.to_thread.run_sync(lambda: billing.has_pro(user_id)):
-        raise ToolError(billing.pro_required_payload(feature)["error"])
+        raise ToolError(billing.pro_required_payload("claude_connector")["error"])
 
 
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -255,7 +255,6 @@ class ApplicationChanges(BaseModel):
 async def list_applications() -> list[dict]:
     """The user's job tracker: every job they saved or applied to, newest first, with
     company, title, status, date applied, notes and the linked resume_id."""
-    await _require_pro("job_tracker")
     return await _run(store.list_applications)
 
 
@@ -290,7 +289,6 @@ async def add_application(
     }
     if applied_at:
         fields["applied_at"] = applied_at
-    await _require_pro("job_tracker")
     return await _run(store.add_application, fields)
 
 
@@ -298,7 +296,6 @@ async def add_application(
 async def update_application(application_id: str, changes: ApplicationChanges) -> dict:
     """Update one application in the job tracker, e.g. the status after an interview
     invite, an offer or a rejection, or new notes. Ids come from list_applications."""
-    await _require_pro("job_tracker")
     return await _run(store.update_application, application_id, changes.model_dump(exclude_none=True))
 
 
@@ -309,8 +306,7 @@ async def suggest_jobs(resume_id: str, keywords: str = "", location: str = "") -
     company's own application form. Empty keywords and location use the resume's job
     title and city. Each job has matched_skills (resume skills its title names),
     level_fit against the user's experience, and in_tracker if it's already in the job
-    tracker. No job descriptions. Part of the Pro plan; no daily cap."""
-    await _require_pro("job_suggestions")
+    tracker. No job descriptions. No daily cap."""
     return await _run(store.suggest_jobs, resume_id, keywords, location)
 
 
@@ -318,22 +314,10 @@ async def suggest_jobs(resume_id: str, keywords: str = "", location: str = "") -
 async def score_resume(resume_id: str) -> dict:
     """123Resume's AI review: an interview-chance score from 1 to 10 for the resume's target
     role, feedback per area and the top suggestions. Takes about 5-10 seconds."""
-    from api import billing
     from api.resume_ai_scoring import score_resume_with_ai
 
-    # _run checks the sign-in (and ownership) first, so _user_id() is safe after it.
     payload = await _run(store.scoring_payload, resume_id)
-    user_id = _user_id()
-    # Same monthly free-plan allowance as the AI review on the website.
-    blocked = await anyio.to_thread.run_sync(lambda: billing.check_ai_allowance(user_id, billing.GROUP_REVIEW))
-    if blocked:
-        raise ToolError(
-            f"The free plan includes {blocked['limit']} AI reviews per month and they are used up. "
-            f"Upgrade to Pro for unlimited reviews: {blocked['upgrade_url']}"
-        )
-    result = await anyio.to_thread.run_sync(lambda: score_resume_with_ai(payload, "en"))
-    await anyio.to_thread.run_sync(lambda: billing.record_ai_use(user_id, billing.GROUP_REVIEW))
-    return result
+    return await anyio.to_thread.run_sync(lambda: score_resume_with_ai(payload, "en"))
 
 
 @mcp.custom_route("/connector/login", methods=["GET"])

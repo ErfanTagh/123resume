@@ -16,12 +16,16 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { UPGRADE_REQUIRED_EVENT, type UpgradeReason } from "@/lib/api";
 import { BILLING_STATUS_KEY, PLAN_PRICES, formatEuro, startCheckout } from "@/lib/billing";
+import { LANDING_TEMPLATE_CATALOG } from "@/lib/landingTemplateCatalog";
 
 // The builder re-runs the AI review on its own (e.g. each time the review step
 // opens), so don't show the same prompt again right away.
 const REPEAT_AFTER_MS = 10 * 60 * 1000;
 
 function reasonKey(r: UpgradeReason) {
+  // Downloading is a click every time, so always explain why it didn't work.
+  const isDownload = r.code === "template_requires_pro" || (r.code === "ai_limit_reached" && r.group === "download");
+  if (isDownload) return `${r.code}:${Date.now()}`;
   if (r.code === "ai_limit_reached") return `${r.code}:${r.group}`;
   if (r.code === "pro_required") return `${r.code}:${r.feature}`;
   return r.code;
@@ -61,6 +65,10 @@ export function UpgradeDialog() {
   }, [queryClient]);
 
   const plan = reason?.code === "portfolio_requires_coach" ? "coach" : "pro";
+  const templateName = (id: string) => {
+    const item = LANDING_TEMPLATE_CATALOG.find((c) => c.key === id);
+    return item ? t(`landing.${item.nameKey}`) : id;
+  };
   const price = formatEuro(PLAN_PRICES[plan], language);
 
   const upgrade = async () => {
@@ -85,7 +93,9 @@ export function UpgradeDialog() {
               ? t("billing.upgrade.limitTitle", { feature: t(`billing.groups.${reason.group}`) })
               : reason?.code === "pro_required"
                 ? t(`billing.upgrade.proFeatureTitle.${reason.feature}`)
-                : t("billing.upgrade.portfolioTitle")}
+                : reason?.code === "template_requires_pro"
+                  ? t("billing.upgrade.templateTitle", { name: templateName(reason.template) })
+                  : t("billing.upgrade.portfolioTitle")}
           </DialogTitle>
           <DialogDescription className="text-base">
             {reason?.code === "ai_limit_reached"
@@ -96,7 +106,9 @@ export function UpgradeDialog() {
                 })
               : reason?.code === "pro_required"
                 ? t("billing.upgrade.proFeatureBody", { price })
-                : t("billing.upgrade.portfolioBody", { price })}
+                : reason?.code === "template_requires_pro"
+                  ? t("billing.upgrade.templateBody", { price })
+                  : t("billing.upgrade.portfolioBody", { price })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

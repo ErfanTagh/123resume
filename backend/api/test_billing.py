@@ -149,6 +149,23 @@ class BillingTests(SimpleTestCase):
             self.assertIsNone(billing.billing_status(1)["usage"]["review"]["limit"])
         self.assertIsNotNone(billing.check_ai_allowance(1, "review"))
 
+    def test_free_plan_downloads_only_simple_templates(self):
+        for template in ("classic", "minimal", "latex"):
+            self.assertTrue(billing.template_allowed(1, template), template)
+        for template in ("modern", "creative", "prism", "slateCopper", "starRover", None):
+            self.assertFalse(billing.template_allowed(1, template), template)
+        self.assertEqual(billing.template_required_payload("prism")["code"], "template_requires_pro")
+        self.db.subscriptions.docs.append({"user_id": 1, "plan": "pro", "status": "active"})
+        self.assertTrue(billing.template_allowed(1, "prism"))
+
+    def test_downloads_have_their_own_allowance(self):
+        for _ in range(3):
+            billing.record_ai_use(1, billing.GROUP_DOWNLOAD)
+        blocked = billing.check_ai_allowance(1, billing.GROUP_DOWNLOAD)
+        self.assertIn("PDF downloads", blocked["error"])
+        self.assertIsNone(billing.check_ai_allowance(1, billing.GROUP_REVIEW))
+        self.assertEqual(billing.billing_status(1)["usage"]["download"], {"used": 3, "limit": 3})
+
     def test_job_tools_need_pro(self):
         factory = APIRequestFactory()
         user = User(id=8, username="u8")

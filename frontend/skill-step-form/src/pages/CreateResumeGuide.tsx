@@ -16,6 +16,8 @@ import {
   type JobSearchFocus,
 } from "@/lib/templateGuideRecommendations";
 import type { CVTemplate } from "@/components/cv-form/types";
+import { isProTemplate } from "@/lib/landingTemplateCatalog";
+import { TemplateShowcaseBadge } from "@/components/landing/TemplateShowcaseBadge";
 import { RESUME_COLOR_THEMES, DEFAULT_RESUME_THEME_ID, getResumeThemeAccent } from "@/lib/resumeColorThemes";
 import { ArrowRight, ChevronLeft, Sparkles, Check, CheckCircle2 } from "lucide-react";
 
@@ -511,7 +513,10 @@ const CreateResumeGuide = () => {
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-4 sm:px-5">
                     <div className="min-w-0">
-                      <p className="text-lg font-bold">{templateTitle(shownTemplate)}</p>
+                      <p className="flex items-center gap-2 text-lg font-bold">
+                        {templateTitle(shownTemplate)}
+                        {isProTemplate(shownTemplate) && <TemplateShowcaseBadge badgeId="pro" />}
+                      </p>
                       <p className="text-sm text-muted-foreground">{templateDescription(shownTemplate)}</p>
                     </div>
                     {shownTemplate === recommendation.template && (
@@ -583,7 +588,9 @@ const CreateResumeGuide = () => {
                     {g("useRecommended", { name: templateTitle(shownTemplate) })}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
-                  <p className="text-center text-xs text-muted-foreground">{g("switchLater")}</p>
+                  <p className="text-center text-xs text-muted-foreground">
+                    {isProTemplate(shownTemplate) ? g("proTemplateNote") : g("switchLater")}
+                  </p>
                 </div>
 
                 {otherTemplates.length > 0 && (
@@ -605,7 +612,10 @@ const CreateResumeGuide = () => {
                           </div>
                           <div className="flex items-center justify-between gap-2 px-3 py-2.5">
                             <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold">{templateTitle(tid)}</span>
+                              <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
+                                {templateTitle(tid)}
+                                {isProTemplate(tid) && <TemplateShowcaseBadge badgeId="pro" />}
+                              </span>
                               {tid === recommendation.template && (
                                 <span className="block text-xs font-medium text-primary">{g("recommendedBadge")}</span>
                               )}

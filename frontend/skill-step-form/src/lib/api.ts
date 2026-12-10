@@ -141,15 +141,40 @@ const tryRefreshToken = async (): Promise<boolean> => {
 // ============================================
 
 /** Free-plan AI feature groups, as the backend counts them (api/billing.py). */
-export type AiGroup = "review" | "match" | "writing";
+export type AiGroup = "review" | "match" | "writing" | "download";
 
 /** Features only Pro and Coaching include. */
-export type ProFeature = "job_tracker" | "job_suggestions";
+export type ProFeature = "job_tracker" | "job_suggestions" | "claude_connector";
 
 export type UpgradeReason =
   | { code: "ai_limit_reached"; group: AiGroup; limit: number; used: number }
   | { code: "pro_required"; feature: ProFeature }
+  | { code: "template_requires_pro"; template: string }
   | { code: "portfolio_requires_coach" };
+
+const UPGRADE_CODES = ["ai_limit_reached", "pro_required", "template_requires_pro", "portfolio_requires_coach"];
+
+type UpgradeErrorBody = {
+  code?: string;
+  group?: AiGroup;
+  limit?: number;
+  used?: number;
+  feature?: ProFeature;
+  template?: string;
+};
+
+function upgradeReasonFrom(error: UpgradeErrorBody): UpgradeReason {
+  switch (error.code) {
+    case "ai_limit_reached":
+      return { code: "ai_limit_reached", group: error.group!, limit: error.limit ?? 0, used: error.used ?? 0 };
+    case "pro_required":
+      return { code: "pro_required", feature: error.feature! };
+    case "template_requires_pro":
+      return { code: "template_requires_pro", template: error.template ?? "" };
+    default:
+      return { code: "portfolio_requires_coach" };
+  }
+}
 
 /** Thrown when the user's plan doesn't include what they just tried. */
 export class UpgradeRequiredError extends Error {
@@ -176,16 +201,8 @@ const handleResponse = async (response: Response, retryFn?: () => Promise<Respon
       error = { detail: `HTTP ${response.status}: ${response.statusText}` };
     }
 
-    if (
-      response.status === 402 &&
-      ["ai_limit_reached", "pro_required", "portfolio_requires_coach"].includes(error?.code)
-    ) {
-      const reason: UpgradeReason =
-        error.code === "ai_limit_reached"
-          ? { code: "ai_limit_reached", group: error.group, limit: error.limit, used: error.used }
-          : error.code === "pro_required"
-            ? { code: "pro_required", feature: error.feature }
-            : { code: "portfolio_requires_coach" };
+    if (response.status === 402 && UPGRADE_CODES.includes(error?.code)) {
+      const reason = upgradeReasonFrom(error);
       window.dispatchEvent(new CustomEvent<UpgradeReason>(UPGRADE_REQUIRED_EVENT, { detail: reason }));
       throw new UpgradeRequiredError(String(error.error || "Upgrade required"), reason);
     }
@@ -910,6 +927,10 @@ export const resumeAPI = {
       body: JSON.stringify({ html: htmlContent }),
     });
 
+    if (response.status === 402) {
+      // Download limit or Pro template: shows the upgrade prompt, then throws.
+      await handleResponse(response);
+    }
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw new Error(error.error || 'Failed to generate PDF');

@@ -407,30 +407,29 @@
     },
     "templateGuide": {
       "pageTitle": "Pick a resume template — 123Resume",
-      "pageDescription": "Choose your language, answer a few questions, and we will suggest a template based on your experience and goals.",
+      "pageDescription": "Answer 5 quick questions and we will set up a resume with a template that fits your job, experience and where you apply.",
       "badge": "Quick guide",
-      "title": "Which template fits you?",
-      "subtitle": "First pick the language for your résumé and this guide. The next questions and your builder will use that language for titles and labels.",
-      "stepIndicator": "Step {{current}} of {{total}}",
+      "title": "Let's set up your resume",
+      "subtitle": "5 quick questions, about a minute. We pick a template that fits and start your resume for you.",
+      "stepIndicator": "Question {{current}} of {{total}}",
       "languageLabel": "Résumé language",
       "languageSubtitle": "We switch the whole site to match so section titles, buttons, and tips are in the same language as your CV.",
       "language": {
         "en": { "title": "English", "hint": "Interface and résumé labels in English." },
         "de": { "title": "Deutsch", "hint": "Oberfläche und Lebenslauf-Bezeichnungen auf Deutsch." }
       },
-      "yearsLabel": "Roughly how many years of relevant experience do you have?",
-      "years": {
-        "y0": { "title": "0–2 years", "hint": "Internships, first roles, or switching careers." },
-        "y3": { "title": "3–5 years", "hint": "Solid track record; growing ownership." },
-        "y6": { "title": "6–10 years", "hint": "Deep expertise; often mentoring or leading pieces of work." },
-        "y10": { "title": "10+ years", "hint": "Long arc of impact; leadership or principal-level scope." }
-      },
-      "seniorityLabel": "Which level is closest to your next role?",
-      "seniority": {
-        "entry": { "title": "Entry / junior", "hint": "Learning the craft; execution with guidance." },
-        "mid": { "title": "Mid-level", "hint": "Owns features or projects end to end." },
-        "senior": { "title": "Senior", "hint": "Drives direction; shapes quality across the team." },
-        "lead": { "title": "Lead / staff / executive", "hint": "Sets strategy; broad influence or people leadership." }
+      "jobTitleLabel": "What job are you applying for?",
+      "jobTitleSubtitle": "We put it at the top of your resume. You can change it anytime.",
+      "jobTitlePlaceholder": "e.g. Marketing Manager",
+      "jobTitlePopular": "Popular:",
+      "jobTitleSuggestions": ["Software Engineer", "Nurse", "Marketing Manager", "Sales Representative", "Data Analyst", "Project Manager", "Accountant", "Student / Intern"],
+      "jobTitleSkip": "Not sure yet",
+      "stageLabel": "Where are you in your career?",
+      "stage": {
+        "entry": { "title": "Starting out", "hint": "Student, graduate, intern or first job — up to 2 years." },
+        "mid": { "title": "Experienced", "hint": "3–5 years; you own projects or features end to end." },
+        "senior": { "title": "Senior", "hint": "6–10 years; deep expertise, often mentoring others." },
+        "lead": { "title": "Lead or executive", "hint": "10+ years; you set strategy or manage people." }
       },
       "regionLabel": "Where are you applying?",
       "regionSubtitle": "Hiring conventions differ by country — especially whether a photo belongs on your resume.",
@@ -458,9 +457,45 @@
         "balanced": { "title": "Balance polish and readability", "hint": "Professional look that still feels current." },
         "standout": { "title": "Stand out visually", "hint": "More personality—best when humans will read it closely." }
       },
-      "resultTitle": "Suggested starting template",
+      "resultTitle": "Your best starting template",
+      "resultTitleFor": "Best template for your {{title}} resume",
+      "why": {
+        "title": "Why {{name}} fits you",
+        "featuresTitle": "What you get",
+        "region": {
+          "us": "Looks complete without a photo, as employers in the US and Canada expect.",
+          "uk": "Looks complete without a photo, as employers in the UK and Ireland expect.",
+          "dachPhoto": "Gives your photo a prominent place, as is customary in Germany, Austria and Switzerland.",
+          "dachRoom": "Has room for the photo that is customary in Germany, Austria and Switzerland.",
+          "eu": "Works with or without a photo, so it suits employers across Europe."
+        },
+        "stage": {
+          "entry": "Makes a shorter first resume look full and well organized.",
+          "mid": "Leaves plenty of room to show the results of your projects.",
+          "senior": "Keeps a longer career history easy to follow.",
+          "lead": "Signals seniority while keeping a long track record readable."
+        },
+        "focus": {
+          "ats": "Simple structure that applicant tracking systems read reliably.",
+          "balanced": "Professional look that still feels current.",
+          "standout": "Distinctive design that gets noticed when people read closely."
+        }
+      },
+      "features": {
+        "modern": ["Clean single-column layout with a bold header", "Your accent color on the name and headings", "Optional photo in the header"],
+        "classic": ["Traditional single-column layout", "Sections in the order recruiters expect", "Very easy for applicant tracking systems to read"],
+        "creative": ["Bold header that grabs attention", "Strong color accents throughout", "Optional photo"],
+        "minimal": ["Calm, elegant look with lots of white space", "Subtle decorative lines between sections", "Content first, no distractions"],
+        "latex": ["Typeset look of an academic LaTeX document", "Compact layout that fits a lot of experience", "Great for technical and research roles"],
+        "starRover": ["Section titles centered between fine rules", "Contact details as tidy chips", "Refined, confident look"],
+        "slateCopper": ["Two-column layout with a slate sidebar", "Round photo at the top of the sidebar", "Copper accents for an editorial look"],
+        "prism": ["Angled geometric header with bold accent shapes", "Sidebar for contact details and skills", "Photo in the header"]
+      },
+      "switchLater": "Free to start. You can switch template and color anytime in the editor.",
       "useRecommended": "Continue with {{name}}",
       "alternatesTitle": "Other strong options",
+      "alternatesHint": "Tap one to see why it could fit you.",
+      "recommendedBadge": "Our pick for you",
       "restart": "Start over",
       "browseAll": "Browse all templates instead",
       "skipToTemplates": "Skip questions — I will choose a template myself",

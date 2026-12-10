@@ -121,6 +121,8 @@ const CreateResume = () => {
   const editId = searchParams.get("edit") || undefined;
   const templateParam = searchParams.get("template") || undefined;
   const themeParam = searchParams.get("theme") || undefined;
+  // Target job typed in the guide; becomes the resume headline.
+  const titleParam = (searchParams.get("title") || "").trim().slice(0, 80);
 
   const [initialData, setInitialData] = useState<CVFormData | undefined>(
     undefined,
@@ -139,6 +141,9 @@ const CreateResume = () => {
     const template = validTemplates.includes(templateParam) ? templateParam : 'modern';
     const dataWithTemplate = createEmptyCVFormData();
     dataWithTemplate.template = template as CVFormData['template'];
+    if (titleParam) {
+      dataWithTemplate.personalInfo = { ...dataWithTemplate.personalInfo, professionalTitle: titleParam };
+    }
 
     // Carry the color picked on the template card into the editor.
     const accent = getResumeThemeAccent(themeParam);
@@ -150,7 +155,7 @@ const CreateResume = () => {
       };
     }
     return dataWithTemplate;
-  }, [editId, templateParam, themeParam]);
+  }, [editId, templateParam, themeParam, titleParam]);
 
   useEffect(() => {
     if (!editId) {

@@ -407,32 +407,31 @@
     },
     "templateGuide": {
       "pageTitle": "Vorlage wählen — 123Resume",
-      "pageDescription": "Sprache wählen, kurz antworten — wir schlagen eine Vorlage passend zu Erfahrung und Zielen vor.",
+      "pageDescription": "5 kurze Fragen — wir legen Ihren Lebenslauf mit einer Vorlage an, die zu Stelle, Erfahrung und Bewerbungsland passt.",
       "badge": "Kurz-Guide",
-      "title": "Welche Vorlage passt zu Ihnen?",
-      "subtitle": "Zuerst die Sprache für Lebenslauf und diesen Guide. Die folgenden Fragen und der Editor nutzen dieselbe Sprache für Überschriften und Beschriftungen.",
-      "stepIndicator": "Schritt {{current}} von {{total}}",
+      "title": "Richten wir Ihren Lebenslauf ein",
+      "subtitle": "5 kurze Fragen, etwa eine Minute. Wir wählen eine passende Vorlage und legen Ihren Lebenslauf für Sie an.",
+      "stepIndicator": "Frage {{current}} von {{total}}",
       "languageLabel": "Sprache des Lebenslaufs",
       "languageSubtitle": "Wir stellen die Website darauf um, damit Menüs, Schritte und Bezeichnungen zur gewählten Sprache passen.",
       "language": {
         "en": { "title": "English", "hint": "Oberfläche und Bezeichnungen auf Englisch." },
         "de": { "title": "Deutsch", "hint": "Oberfläche und Bezeichnungen auf Deutsch." }
       },
-      "yearsLabel": "Wie viele Jahre relevante Erfahrung haben Sie ungefähr?",
-      "years": {
-        "y0": { "title": "0–2 Jahre", "hint": "Praktika, erste Jobs oder Quereinstieg." },
-        "y3": { "title": "3–5 Jahre", "hint": "Solide Ergebnisse; wachsende Verantwortung." },
-        "y6": { "title": "6–10 Jahre", "hint": "Tiefe Expertise; oft Mentoring oder Lead-Themen." },
-        "y10": { "title": "10+ Jahre", "hint": "Lange Wirkung; Führung oder Principal-Level." }
+      "jobTitleLabel": "Für welche Stelle bewerben Sie sich?",
+      "jobTitleSubtitle": "Wir setzen sie als Berufsbezeichnung oben in Ihren Lebenslauf. Sie können sie jederzeit ändern.",
+      "jobTitlePlaceholder": "z. B. Marketing Manager",
+      "jobTitlePopular": "Beliebt:",
+      "jobTitleSuggestions": ["Softwareentwickler/in", "Pflegefachkraft", "Marketing Manager/in", "Vertriebsmitarbeiter/in", "Datenanalyst/in", "Projektmanager/in", "Buchhalter/in", "Werkstudent/in"],
+      "jobTitleSkip": "Weiß ich noch nicht",
+      "stageLabel": "Wo stehen Sie im Berufsleben?",
+      "stage": {
+        "entry": { "title": "Berufseinstieg", "hint": "Studium, Ausbildung, Praktikum oder erster Job — bis 2 Jahre." },
+        "mid": { "title": "Berufserfahren", "hint": "3–5 Jahre; Sie verantworten Projekte oder Themen eigenständig." },
+        "senior": { "title": "Senior", "hint": "6–10 Jahre; tiefe Expertise, oft mit Mentoring." },
+        "lead": { "title": "Führung / Leitung", "hint": "10+ Jahre; Sie gestalten Strategie oder führen ein Team." }
       },
-      "seniorityLabel": "Welches Level trifft auf Ihre nächste Rolle am ehesten zu?",
-      "seniority": {
-        "entry": { "title": "Einsteiger / Junior", "hint": "Aufbau von Kompetenz; Umsetzung mit Anleitung." },
-        "mid": { "title": "Professional / Mid-Level", "hint": "End-to-end Verantwortung für Projekte oder Themen." },
-        "senior": { "title": "Senior", "hint": "Prägt Richtung und Qualität über das Team hinweg." },
-        "lead": { "title": "Lead / Staff / Führung", "hint": "Strategie, große Wirkung oder Personalverantwortung." }
-      },
-      "regionLabel": "Wo bewirbst du dich?",
+      "regionLabel": "Wo bewerben Sie sich?",
       "regionSubtitle": "Die Erwartungen unterscheiden sich je nach Land — vor allem, ob ein Foto in den Lebenslauf gehört.",
       "region": {
         "us": {
@@ -458,9 +457,45 @@
         "balanced": { "title": "Balance aus Klarheit und Stil", "hint": "Professionell und zeitgemäß." },
         "standout": { "title": "Visuell hervorstechen", "hint": "Mehr Persönlichkeit — ideal, wenn Menschen genau lesen." }
       },
-      "resultTitle": "Empfohlene Start-Vorlage",
+      "resultTitle": "Ihre passende Start-Vorlage",
+      "resultTitleFor": "Die passende Vorlage für Ihren Lebenslauf als {{title}}",
+      "why": {
+        "title": "Warum {{name}} zu Ihnen passt",
+        "featuresTitle": "Das bietet die Vorlage",
+        "region": {
+          "us": "Wirkt auch ohne Foto vollständig — so wie es Arbeitgeber in den USA und Kanada erwarten.",
+          "uk": "Wirkt auch ohne Foto vollständig — so wie es Arbeitgeber in Großbritannien und Irland erwarten.",
+          "dachPhoto": "Gibt Ihrem Foto einen prominenten Platz, wie in Deutschland, Österreich und der Schweiz üblich.",
+          "dachRoom": "Hat Platz für das Foto, das in Deutschland, Österreich und der Schweiz üblich ist.",
+          "eu": "Funktioniert mit und ohne Foto und passt so zu Arbeitgebern in ganz Europa."
+        },
+        "stage": {
+          "entry": "Lässt einen kürzeren ersten Lebenslauf vollständig und aufgeräumt wirken.",
+          "mid": "Bietet viel Platz, um die Ergebnisse Ihrer Projekte zu zeigen.",
+          "senior": "Hält auch einen längeren Werdegang übersichtlich.",
+          "lead": "Strahlt Erfahrung aus und hält einen langen Werdegang lesbar."
+        },
+        "focus": {
+          "ats": "Einfache Struktur, die Bewerbermanagement-Systeme (ATS) zuverlässig lesen.",
+          "balanced": "Professioneller Look, der trotzdem modern wirkt.",
+          "standout": "Markantes Design, das beim genauen Lesen auffällt."
+        }
+      },
+      "features": {
+        "modern": ["Klares einspaltiges Layout mit kräftigem Kopfbereich", "Ihre Akzentfarbe für Name und Überschriften", "Optionales Foto im Kopfbereich"],
+        "classic": ["Klassisches einspaltiges Layout", "Abschnitte in der Reihenfolge, die Recruiter erwarten", "Für Bewerbermanagement-Systeme sehr leicht lesbar"],
+        "creative": ["Auffälliger Kopfbereich, der ins Auge fällt", "Kräftige Farbakzente im ganzen Dokument", "Optionales Foto"],
+        "minimal": ["Ruhiger, eleganter Look mit viel Weißraum", "Dezente Zierlinien zwischen den Abschnitten", "Inhalt zuerst, keine Ablenkung"],
+        "latex": ["Gesetzter Look wie ein akademisches LaTeX-Dokument", "Kompaktes Layout für viel Erfahrung", "Ideal für technische und wissenschaftliche Stellen"],
+        "starRover": ["Abschnittstitel mittig zwischen feinen Linien", "Kontaktdaten als übersichtliche Chips", "Edler, selbstbewusster Look"],
+        "slateCopper": ["Zweispaltiges Layout mit schieferfarbener Seitenleiste", "Rundes Foto oben in der Seitenleiste", "Kupferakzente für einen redaktionellen Look"],
+        "prism": ["Geometrischer, schräger Kopfbereich mit kräftigen Akzentformen", "Seitenleiste für Kontaktdaten und Kenntnisse", "Foto im Kopfbereich"]
+      },
+      "switchLater": "Kostenlos starten. Vorlage und Farbe können Sie im Editor jederzeit wechseln.",
       "useRecommended": "Weiter mit {{name}}",
       "alternatesTitle": "Weitere gute Optionen",
+      "alternatesHint": "Antippen, um zu sehen, warum sie zu Ihnen passen könnte.",
+      "recommendedBadge": "Unsere Empfehlung",
       "restart": "Von vorn beginnen",
       "browseAll": "Stattdessen alle Vorlagen ansehen",
       "skipToTemplates": "Überspringen — ich wähle selbst",

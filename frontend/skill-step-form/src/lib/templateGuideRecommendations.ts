@@ -6,6 +6,23 @@ export type JobSearchFocus = "ats" | "balanced" | "standout";
 /** Where the user is applying — hiring conventions differ more than taste does */
 export type ApplicationRegion = "us" | "uk" | "dach" | "eu";
 
+/**
+ * One question instead of two: years of experience and target level moved
+ * together in practice, so the guide asks for a single career stage and
+ * derives both inputs the heuristic below expects.
+ */
+export type CareerStage = "entry" | "mid" | "senior" | "lead";
+
+export const CAREER_STAGE_PROFILE: Record<
+  CareerStage,
+  { years: ExperienceBand; seniority: SeniorityLevel }
+> = {
+  entry: { years: "0-2", seniority: "entry" },
+  mid: { years: "3-5", seniority: "mid" },
+  senior: { years: "6-10", seniority: "senior" },
+  lead: { years: "10+", seniority: "lead" },
+};
+
 /** Keys map to `resume.templateGuide.reasons.<key>` in i18n */
 export type TemplateGuideReasonKey =
   | "reasonAtsDense"
@@ -23,7 +40,13 @@ export type TemplateGuideReasonKey =
  * German Lebenslauf; in the US and UK a photo invites discrimination-screening
  * concerns and is routinely a reason to discard the application.
  */
-const PHOTO_FORWARD: CVTemplate[] = ["slateCopper", "prism", "creative"];
+export const PHOTO_FORWARD: CVTemplate[] = ["slateCopper", "prism", "creative"];
+
+/** Single-column layouts — the ones applicant tracking systems parse most reliably. */
+export const SINGLE_COLUMN: CVTemplate[] = ["classic", "latex", "minimal", "modern", "starRover"];
+
+/** Templates with enough visual character to honestly call "distinctive". */
+export const DISTINCTIVE: CVTemplate[] = ["creative", "starRover", "slateCopper", "prism", "modern"];
 
 /** Preference order per region, most conventional first. */
 const REGION_PREFERENCE: Record<ApplicationRegion, CVTemplate[]> = {

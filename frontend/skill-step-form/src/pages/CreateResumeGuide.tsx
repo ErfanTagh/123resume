@@ -1,26 +1,36 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LandingTemplatePreview } from "@/pages/LandingTemplatePreview";
 import {
+  CAREER_STAGE_PROFILE,
+  DISTINCTIVE,
+  PHOTO_FORWARD,
+  SINGLE_COLUMN,
   getTemplateRecommendation,
   type ApplicationRegion,
-  type ExperienceBand,
+  type CareerStage,
   type JobSearchFocus,
-  type SeniorityLevel,
 } from "@/lib/templateGuideRecommendations";
 import type { CVTemplate } from "@/components/cv-form/types";
 import { RESUME_COLOR_THEMES, DEFAULT_RESUME_THEME_ID, getResumeThemeAccent } from "@/lib/resumeColorThemes";
-import { ArrowRight, ChevronLeft, Sparkles, Check } from "lucide-react";
+import { ArrowRight, ChevronLeft, Sparkles, Check, CheckCircle2 } from "lucide-react";
 
-/** Questionnaire steps (0 = language … 4 = focus); step 5 = result */
-const TOTAL_GUIDE_STEPS = 5;
-const RESULT_STEP_INDEX = 5;
+/** Question steps: 0 language, 1 job title, 2 region, 3 career stage, 4 focus. */
+const STEP = { language: 0, jobTitle: 1, region: 2, stage: 3, focus: 4, result: 5 } as const;
+const QUESTION_COUNT = 5;
+/** Long enough to see the choice register, short enough to feel instant. */
+const ADVANCE_DELAY_MS = 220;
+const JOB_TITLE_MAX = 80;
+/** Answers survive a refresh and the trip back from the builder (same tab only). */
+const STORAGE_KEY = "createGuideAnswers";
+
+const REGIONS = ["us", "uk", "dach", "eu"] as const;
+const STAGES = ["entry", "mid", "senior", "lead"] as const;
+const FOCUSES = ["ats", "balanced", "standout"] as const;
 
 const TEMPLATE_TITLE_KEY: Record<CVTemplate, string> = {
   modern: "templateModern",
@@ -44,252 +54,508 @@ const TEMPLATE_DESC_KEY: Record<CVTemplate, string> = {
   prism: "templatePrismDesc",
 };
 
+interface SavedAnswers {
+  step: number;
+  guideLang: "en" | "de";
+  jobTitle: string;
+  region: ApplicationRegion | "";
+  stage: CareerStage | "";
+  focus: JobSearchFocus | "";
+  themeId: string;
+  /** A runner-up the visitor tapped to compare; null = our recommendation. */
+  pickedTemplate: CVTemplate | null;
+}
+
+function loadSaved(): Partial<SavedAnswers> {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Partial<SavedAnswers>) : {};
+  } catch {
+    return {};
+  }
+}
+
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | "" =>
+  list.includes(v as T) ? (v as T) : "";
+
+/** A tappable answer card. Unlike a radio input, tapping the already-selected
+ *  answer still fires, so it moves on when someone comes back to a question. */
+function ChoiceList<T extends string>({
+  label,
+  options,
+  value,
+  onSelect,
+  columns = 1,
+}: {
+  label: string;
+  options: { id: T; title: string; hint?: string }[];
+  value: T | "";
+  onSelect: (id: T) => void;
+  /** Side by side from tablet width up; always one column on phones. */
+  columns?: 1 | 2 | 3;
+}) {
+  const grid = columns === 3 ? "md:grid-cols-3" : columns === 2 ? "sm:grid-cols-2" : "";
+  return (
+    <div role="radiogroup" aria-label={label} className={`grid gap-3 sm:gap-4 ${grid}`}>
+      {options.map((o) => {
+        const active = value === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onSelect(o.id)}
+            className={`flex h-full w-full items-start gap-3 rounded-xl border p-4 text-left sm:p-5 transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              active ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border"
+            }`}
+          >
+            <span
+              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                active ? "border-primary" : "border-muted-foreground/40"
+              }`}
+            >
+              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+            </span>
+            <span className="space-y-1">
+              <span className="block font-medium leading-none">{o.title}</span>
+              {o.hint && <span className="block text-sm text-muted-foreground">{o.hint}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const CreateResumeGuide = () => {
   const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  const [guideLang, setGuideLang] = useState<"en" | "de">(() => (language === "de" ? "de" : "en"));
-  const [region, setRegion] = useState<ApplicationRegion | "">("");
-  const [years, setYears] = useState<ExperienceBand | "">("");
-  const [seniority, setSeniority] = useState<SeniorityLevel | "">("");
-  const [focus, setFocus] = useState<JobSearchFocus | "">("");
-  const [themeId, setThemeId] = useState<string>(DEFAULT_RESUME_THEME_ID);
+  const saved = useMemo(loadSaved, []);
+
+  const [guideLang, setGuideLang] = useState<"en" | "de">(
+    saved.guideLang === "de" || saved.guideLang === "en" ? saved.guideLang : language === "de" ? "de" : "en",
+  );
+  const [jobTitle, setJobTitle] = useState(typeof saved.jobTitle === "string" ? saved.jobTitle.slice(0, JOB_TITLE_MAX) : "");
+  const [region, setRegion] = useState<ApplicationRegion | "">(oneOf(REGIONS, saved.region));
+  const [stage, setStage] = useState<CareerStage | "">(oneOf(STAGES, saved.stage));
+  const [focus, setFocus] = useState<JobSearchFocus | "">(oneOf(FOCUSES, saved.focus));
+  const [themeId, setThemeId] = useState<string>(
+    RESUME_COLOR_THEMES.some((th) => th.id === saved.themeId) ? (saved.themeId as string) : DEFAULT_RESUME_THEME_ID,
+  );
+  const [pickedTemplate, setPickedTemplate] = useState<CVTemplate | null>(
+    saved.pickedTemplate && saved.pickedTemplate in TEMPLATE_TITLE_KEY ? saved.pickedTemplate : null,
+  );
+  // Resume where they left off, but never past the first unanswered question.
+  const [step, setStep] = useState<number>(() => {
+    const firstOpen = !region ? STEP.region : !stage ? STEP.stage : !focus ? STEP.focus : STEP.result;
+    const wanted = typeof saved.step === "number" ? saved.step : 0;
+    return Math.max(0, Math.min(wanted, firstOpen));
+  });
+
+  useEffect(() => {
+    const answers: SavedAnswers = { step, guideLang, jobTitle, region, stage, focus, themeId, pickedTemplate };
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+    } catch {
+      /* storage full or blocked: the guide still works, it just won't remember */
+    }
+  }, [step, guideLang, jobTitle, region, stage, focus, themeId, pickedTemplate]);
+
+  const advanceTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+
+  // On phones the answer list is taller than the screen, so after a tap the
+  // next question would open scrolled past its heading. Bring it back up —
+  // only when it is actually off-screen, so desktop never jumps.
+  const stepTopRef = useRef<HTMLDivElement>(null);
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const el = stepTopRef.current;
+    if (!el) return;
+    const STICKY_HEADER_PX = 80;
+    const top = el.getBoundingClientRect().top;
+    if (top < STICKY_HEADER_PX) {
+      window.scrollTo({ top: window.scrollY + top - STICKY_HEADER_PX, behavior: "smooth" });
+    }
+  }, [step]);
+
+  const goTo = (next: number) => {
+    window.clearTimeout(advanceTimer.current);
+    setStep(next);
+  };
+
+  /** Record the answer, then move on by itself — no separate Next tap. */
+  const answerAndAdvance = (record: () => void) => {
+    record();
+    const from = step;
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = window.setTimeout(() => {
+      setStep((s) => (s === from ? from + 1 : s));
+    }, ADVANCE_DELAY_MS);
+  };
 
   const recommendation = useMemo(() => {
-    if (!years || !seniority || !focus) return null;
+    if (!stage || !focus) return null;
+    const { years, seniority } = CAREER_STAGE_PROFILE[stage];
     return getTemplateRecommendation(years, seniority, focus, region || undefined);
-  }, [years, seniority, focus, region]);
+  }, [stage, focus, region]);
 
-  const applyGuideLanguage = (lang: "en" | "de") => {
-    setGuideLang(lang);
-    setLanguage(lang);
+  /** Our pick first, then the runner-ups. Tapping a runner-up shows it here
+   *  (preview + why it fits) instead of jumping into the builder. */
+  const templateOptions: CVTemplate[] = recommendation
+    ? [recommendation.template, ...recommendation.alternates]
+    : [];
+  // A pick that is no longer offered (answers changed) falls back to our pick.
+  const shownTemplate: CVTemplate | null =
+    pickedTemplate && templateOptions.includes(pickedTemplate)
+      ? pickedTemplate
+      : recommendation?.template ?? null;
+  const otherTemplates = templateOptions.filter((id) => id !== shownTemplate);
+
+  const previewCardRef = useRef<HTMLDivElement>(null);
+  const showTemplate = (id: CVTemplate) => {
+    setPickedTemplate(id);
+    // On phones the preview is far above the alternatives: bring it into view.
+    // On desktop it is sticky and already visible, so don't move the page.
+    const el = previewCardRef.current;
+    const top = el?.getBoundingClientRect().top ?? 0;
+    if (el && top < 80) window.scrollTo({ top: window.scrollY + top - 90, behavior: "smooth" });
   };
 
-  const canNext =
-    (step === 0) ||
-    (step === 1 && region !== "") ||
-    (step === 2 && years !== "") ||
-    (step === 3 && seniority !== "") ||
-    (step === 4 && focus !== "");
+  // Scale the big preview to its box so it reads like a real A4 page at any
+  // width, instead of a fixed zoom that is tiny on desktop and cropped on phones.
+  const A4_CSS_WIDTH = 820;
+  const [previewBoxWidth, setPreviewBoxWidth] = useState(0);
+  const previewObserver = useRef<ResizeObserver | null>(null);
+  const previewBoxRef = useCallback((el: HTMLDivElement | null) => {
+    previewObserver.current?.disconnect();
+    if (!el) return;
+    previewObserver.current = new ResizeObserver(([entry]) => setPreviewBoxWidth(entry.contentRect.width));
+    previewObserver.current.observe(el);
+  }, []);
+  const previewScale = previewBoxWidth > 0 ? previewBoxWidth / A4_CSS_WIDTH : undefined;
 
+  const trimmedTitle = jobTitle.trim();
+  const g =(key: string, opts?: Record<string, unknown>) => t(`resume.templateGuide.${key}`, opts);
   const templateTitle = (id: CVTemplate) => t(`landing.${TEMPLATE_TITLE_KEY[id]}`);
   const templateDescription = (id: CVTemplate) => t(`landing.${TEMPLATE_DESC_KEY[id]}`);
+  const titleSuggestions = (() => {
+    const list = t("resume.templateGuide.jobTitleSuggestions", { returnObjects: true }) as unknown;
+    return Array.isArray(list) ? (list as string[]) : [];
+  })();
+
+  /** "Why it fits you" — one ticked sentence per answer, each true for the
+   *  template actually shown (e.g. the ATS line only for single-column ones). */
+  const whyItFits: string[] = (() => {
+    if (!shownTemplate) return [];
+    const tpl = shownTemplate;
+    const lines: string[] = [];
+    if (region === "dach") {
+      lines.push(g(PHOTO_FORWARD.includes(tpl) ? "why.region.dachPhoto" : "why.region.dachRoom"));
+    } else if (region) {
+      lines.push(g(`why.region.${region}`));
+    }
+    if (stage) lines.push(g(`why.stage.${stage}`));
+    const focusHolds =
+      focus === "balanced" ||
+      (focus === "ats" && SINGLE_COLUMN.includes(tpl)) ||
+      (focus === "standout" && DISTINCTIVE.includes(tpl));
+    if (focus && focusHolds) lines.push(g(`why.focus.${focus}`));
+    return lines;
+  })();
+
+  const templateFeatures: string[] = (() => {
+    if (!shownTemplate) return [];
+    const list = t(`resume.templateGuide.features.${shownTemplate}`, { returnObjects: true }) as unknown;
+    return Array.isArray(list) ? (list as string[]) : [];
+  })();
+
+  const answered =
+    step === STEP.language ||
+    step === STEP.jobTitle ||
+    (step === STEP.region && region !== "") ||
+    (step === STEP.stage && stage !== "") ||
+    (step === STEP.focus && focus !== "");
 
   const goCreate = (template: CVTemplate) => {
-    navigate(`/create?template=${encodeURIComponent(template)}&theme=${encodeURIComponent(themeId)}`);
+    const params = new URLSearchParams({ template, theme: themeId });
+    if (trimmedTitle) params.set("title", trimmedTitle);
+    navigate(`/create?${params.toString()}`);
   };
+
+  const isQuestion = step < STEP.result;
+  const progress = ((Math.min(step, QUESTION_COUNT - 1) + 1) / QUESTION_COUNT) * 100;
 
   return (
     <>
-      <SEO
-        title={t("resume.templateGuide.pageTitle")}
-        description={t("resume.templateGuide.pageDescription")}
-        noindex
-      />
-      <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background py-10 px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl">
-          <div className="mb-8 text-center">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t("resume.templateGuide.badge")}
+      <SEO title={g("pageTitle")} description={g("pageDescription")} noindex />
+      {/* Gray page, one white panel holding all of the guide. */}
+      <div className="min-h-screen bg-muted px-3 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <div
+          className={`mx-auto rounded-3xl border border-border/70 bg-white p-5 shadow-sm sm:p-10 lg:p-12 dark:bg-card ${
+            isQuestion ? "max-w-4xl" : "max-w-6xl"
+          }`}
+        >
+          {isQuestion ? (
+            <div className="mb-8 text-center">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <Sparkles className="h-3.5 w-3.5" />
+                {g("badge")}
+              </div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{g("title")}</h1>
+              <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">{g("subtitle")}</p>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              {t("resume.templateGuide.title")}
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-              {t("resume.templateGuide.subtitle")}
-            </p>
-            {step < RESULT_STEP_INDEX && (
-              <p className="mt-3 text-xs text-muted-foreground">
-                {t("resume.templateGuide.stepIndicator", { current: step + 1, total: TOTAL_GUIDE_STEPS })}
-              </p>
-            )}
-          </div>
+          ) : (
+            <div className="mb-8">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <Sparkles className="h-3.5 w-3.5" />
+                {g("badge")}
+              </div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                {trimmedTitle ? g("resultTitleFor", { title: trimmedTitle }) : g("resultTitle")}
+              </h1>
+            </div>
+          )}
 
-          <Card className="border-border/80 shadow-lg">
-            <CardContent className="space-y-6 p-6 sm:p-8">
-              {step === 0 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-semibold">{t("resume.templateGuide.languageLabel")}</Label>
-                  <p className="text-sm text-muted-foreground">{t("resume.templateGuide.languageSubtitle")}</p>
-                  <RadioGroup
-                    value={guideLang}
-                    onValueChange={(v) => applyGuideLanguage(v as "en" | "de")}
-                    className="grid gap-3"
-                  >
-                    {(["en", "de"] as const).map((id) => (
-                      <label
-                        key={id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-                          guideLang === id ? "border-primary ring-2 ring-primary/20" : "border-border"
-                        }`}
-                      >
-                        <RadioGroupItem value={id} id={`lang-${id}`} className="mt-1" />
-                        <div className="space-y-1">
-                          <span className="font-medium leading-none">{t(`resume.templateGuide.language.${id}.title`)}</span>
-                          <p className="text-sm text-muted-foreground">{t(`resume.templateGuide.language.${id}.hint`)}</p>
-                        </div>
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-              )}
+          <div ref={stepTopRef} />
 
-              {step === 1 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-semibold">{t("resume.templateGuide.regionLabel")}</Label>
-                  <p className="text-sm text-muted-foreground">{t("resume.templateGuide.regionSubtitle")}</p>
-                  <RadioGroup
-                    value={region}
-                    onValueChange={(v) => setRegion(v as ApplicationRegion)}
-                    className="grid gap-3"
-                  >
-                    {(["us", "uk", "dach", "eu"] as const).map((id) => (
-                      <label
-                        key={id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-                          region === id ? "border-primary ring-2 ring-primary/20" : "border-border"
-                        }`}
-                      >
-                        <RadioGroupItem value={id} id={`region-${id}`} className="mt-1" />
-                        <div className="space-y-1">
-                          <span className="font-medium leading-none">{t(`resume.templateGuide.region.${id}.title`)}</span>
-                          <p className="text-sm text-muted-foreground">{t(`resume.templateGuide.region.${id}.hint`)}</p>
-                        </div>
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-semibold">{t("resume.templateGuide.yearsLabel")}</Label>
-                  <RadioGroup
-                    value={years}
-                    onValueChange={(v) => setYears(v as ExperienceBand)}
-                    className="grid gap-3"
-                  >
-                    {(
-                      [
-                        { id: "0-2" as const, key: "y0" },
-                        { id: "3-5" as const, key: "y3" },
-                        { id: "6-10" as const, key: "y6" },
-                        { id: "10+" as const, key: "y10" },
-                      ] as const
-                    ).map(({ id, key }) => (
-                      <label
-                        key={id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-                          years === id ? "border-primary ring-2 ring-primary/20" : "border-border"
-                        }`}
-                      >
-                        <RadioGroupItem value={id} id={`years-${id}`} className="mt-1" />
-                        <div className="space-y-1">
-                          <span className="font-medium leading-none">{t(`resume.templateGuide.years.${key}.title`)}</span>
-                          <p className="text-sm text-muted-foreground">{t(`resume.templateGuide.years.${key}.hint`)}</p>
-                        </div>
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-semibold">{t("resume.templateGuide.seniorityLabel")}</Label>
-                  <RadioGroup
-                    value={seniority}
-                    onValueChange={(v) => setSeniority(v as SeniorityLevel)}
-                    className="grid gap-3"
-                  >
-                    {(
-                      [
-                        { id: "entry" as const, key: "entry" },
-                        { id: "mid" as const, key: "mid" },
-                        { id: "senior" as const, key: "senior" },
-                        { id: "lead" as const, key: "lead" },
-                      ] as const
-                    ).map(({ id, key }) => (
-                      <label
-                        key={id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-                          seniority === id ? "border-primary ring-2 ring-primary/20" : "border-border"
-                        }`}
-                      >
-                        <RadioGroupItem value={id} id={`sen-${id}`} className="mt-1" />
-                        <div className="space-y-1">
-                          <span className="font-medium leading-none">{t(`resume.templateGuide.seniority.${key}.title`)}</span>
-                          <p className="text-sm text-muted-foreground">{t(`resume.templateGuide.seniority.${key}.hint`)}</p>
-                        </div>
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-              )}
-
-              {step === 4 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-semibold">{t("resume.templateGuide.focusLabel")}</Label>
-                  <RadioGroup
-                    value={focus}
-                    onValueChange={(v) => setFocus(v as JobSearchFocus)}
-                    className="grid gap-3"
-                  >
-                    {(
-                      [
-                        { id: "ats" as const, key: "ats" },
-                        { id: "balanced" as const, key: "balanced" },
-                        { id: "standout" as const, key: "standout" },
-                      ] as const
-                    ).map(({ id, key }) => (
-                      <label
-                        key={id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-                          focus === id ? "border-primary ring-2 ring-primary/20" : "border-border"
-                        }`}
-                      >
-                        <RadioGroupItem value={id} id={`focus-${id}`} className="mt-1" />
-                        <div className="space-y-1">
-                          <span className="font-medium leading-none">{t(`resume.templateGuide.focus.${key}.title`)}</span>
-                          <p className="text-sm text-muted-foreground">{t(`resume.templateGuide.focus.${key}.hint`)}</p>
-                        </div>
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-              )}
-
-              {step === RESULT_STEP_INDEX && recommendation && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-semibold">{t("resume.templateGuide.resultTitle")}</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {t(`resume.templateGuide.reasons.${recommendation.reasonKey}`)}
+          {isQuestion && (
+            <>
+              <div className="space-y-6">
+                  <div aria-hidden>
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">
+                      {g("stepIndicator", { current: step + 1, total: QUESTION_COUNT })}
                     </p>
-                  </div>
-
-                  <div className="overflow-hidden rounded-xl border bg-muted/20">
-                    <div className="aspect-[3/4] max-h-[320px] w-full border-b bg-white sm:max-h-[380px]">
-                      <LandingTemplatePreview
-                        templateName={recommendation.template}
-                        accent={getResumeThemeAccent(themeId)}
+                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#5b2a86] to-primary transition-[width] duration-300 ease-out"
+                        style={{ width: `${progress}%` }}
                       />
                     </div>
-                    <div className="p-4">
-                      <p className="text-lg font-bold">{templateTitle(recommendation.template)}</p>
-                      <p className="text-sm text-muted-foreground">{templateDescription(recommendation.template)}</p>
-                    </div>
                   </div>
 
+                  {step === STEP.language && (
+                    <div className="space-y-4">
+                      <div className="space-y-1">
+                        <h2 className="text-xl font-semibold sm:text-2xl">{g("languageLabel")}</h2>
+                        <p className="text-sm text-muted-foreground">{g("languageSubtitle")}</p>
+                      </div>
+                      <ChoiceList
+                        label={g("languageLabel")}
+                        columns={2}
+                        value={guideLang}
+                        options={(["en", "de"] as const).map((id) => ({
+                          id,
+                          title: g(`language.${id}.title`),
+                          hint: g(`language.${id}.hint`),
+                        }))}
+                        onSelect={(lang) =>
+                          answerAndAdvance(() => {
+                            setGuideLang(lang);
+                            setLanguage(lang);
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+
+                  {step === STEP.jobTitle && (
+                    <form
+                      className="space-y-4"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        goTo(STEP.jobTitle + 1);
+                      }}
+                    >
+                      <div className="space-y-1">
+                        <label htmlFor="guide-job-title" className="block text-xl font-semibold sm:text-2xl">
+                          {g("jobTitleLabel")}
+                        </label>
+                        <p className="text-sm text-muted-foreground">{g("jobTitleSubtitle")}</p>
+                      </div>
+                      <Input
+                        id="guide-job-title"
+                        autoFocus
+                        autoComplete="organization-title"
+                        maxLength={JOB_TITLE_MAX}
+                        value={jobTitle}
+                        onChange={(e) => setJobTitle(e.target.value)}
+                        placeholder={g("jobTitlePlaceholder")}
+                        className="h-12 text-base"
+                      />
+                      {titleSuggestions.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <span className="text-xs text-muted-foreground">{g("jobTitlePopular")}</span>
+                          {titleSuggestions.map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => answerAndAdvance(() => setJobTitle(s))}
+                              className={`rounded-full border px-3 py-1 text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                trimmedTitle === s ? "border-primary bg-primary/10 text-primary" : "border-border"
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {/* Submit target for Enter; the visible button lives in the shared footer. */}
+                      <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
+                    </form>
+                  )}
+
+                  {step === STEP.region && (
+                    <div className="space-y-4">
+                      <div className="space-y-1">
+                        <h2 className="text-xl font-semibold sm:text-2xl">{g("regionLabel")}</h2>
+                        <p className="text-sm text-muted-foreground">{g("regionSubtitle")}</p>
+                      </div>
+                      <ChoiceList
+                        label={g("regionLabel")}
+                        columns={2}
+                        value={region}
+                        options={REGIONS.map((id) => ({
+                          id,
+                          title: g(`region.${id}.title`),
+                          hint: g(`region.${id}.hint`),
+                        }))}
+                        onSelect={(v) => answerAndAdvance(() => setRegion(v))}
+                      />
+                    </div>
+                  )}
+
+                  {step === STEP.stage && (
+                    <div className="space-y-4">
+                      <h2 className="text-xl font-semibold sm:text-2xl">{g("stageLabel")}</h2>
+                      <ChoiceList
+                        label={g("stageLabel")}
+                        columns={2}
+                        value={stage}
+                        options={STAGES.map((id) => ({
+                          id,
+                          title: g(`stage.${id}.title`),
+                          hint: g(`stage.${id}.hint`),
+                        }))}
+                        onSelect={(v) => answerAndAdvance(() => setStage(v))}
+                      />
+                    </div>
+                  )}
+
+                  {step === STEP.focus && (
+                    <div className="space-y-4">
+                      <h2 className="text-xl font-semibold sm:text-2xl">{g("focusLabel")}</h2>
+                      <ChoiceList
+                        label={g("focusLabel")}
+                        columns={3}
+                        value={focus}
+                        options={FOCUSES.map((id) => ({
+                          id,
+                          title: g(`focus.${id}.title`),
+                          hint: g(`focus.${id}.hint`),
+                        }))}
+                        onSelect={(v) => answerAndAdvance(() => setFocus(v))}
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-3 border-t pt-4">
+                    {step > 0 ? (
+                      <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} className="gap-1 text-muted-foreground">
+                        <ChevronLeft className="h-4 w-4" />
+                        {t("common.back")}
+                      </Button>
+                    ) : (
+                      <span />
+                    )}
+                    {/* Choice questions move on by themselves; Next only appears once
+                        there is an answer to keep (e.g. after going Back). */}
+                    {answered && (
+                      <Button
+                        type="button"
+                        variant={step === STEP.jobTitle && !trimmedTitle ? "outline" : "default"}
+                        onClick={() => goTo(step + 1)}
+                        className="gap-1"
+                      >
+                        {step === STEP.jobTitle && !trimmedTitle ? g("jobTitleSkip") : t("common.next")}
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+              </div>
+              <p className="mt-6 text-center text-sm">
+                <Link to="/create" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  {g("skipToTemplates")}
+                </Link>
+              </p>
+            </>
+          )}
+
+          {step === STEP.result && recommendation && shownTemplate && (
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-10">
+              {/* Left: the template, big enough to actually read. Stays put on desktop. */}
+              <div ref={previewCardRef} className="lg:sticky lg:top-24">
+                <div className="overflow-hidden rounded-2xl border bg-card shadow-lg">
+                  <div ref={previewBoxRef} className="aspect-[1/1.414] max-h-[560px] w-full border-b bg-white lg:max-h-[calc(100vh-15rem)]">
+                    <LandingTemplatePreview
+                      key={shownTemplate}
+                      templateName={shownTemplate}
+                      previewScale={previewScale}
+                      accent={getResumeThemeAccent(themeId)}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-4 sm:px-5">
+                    <div className="min-w-0">
+                      <p className="text-lg font-bold">{templateTitle(shownTemplate)}</p>
+                      <p className="text-sm text-muted-foreground">{templateDescription(shownTemplate)}</p>
+                    </div>
+                    {shownTemplate === recommendation.template && (
+                      <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                        {g("recommendedBadge")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: why it fits, colour, continue, and the alternatives to compare. */}
+              <div className="space-y-7">
+                {(whyItFits.length > 0 || templateFeatures.length > 0) && (
+                  <div className="grid gap-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:grid-cols-2 sm:p-6 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                    {[
+                      { title: g("why.title", { name: templateTitle(shownTemplate) }), items: whyItFits },
+                      { title: g("why.featuresTitle"), items: templateFeatures },
+                    ]
+                      .filter((group) => group.items.length > 0)
+                      .map((group) => (
+                        <div key={group.title}>
+                          <p className="mb-3 text-sm font-semibold text-emerald-900 dark:text-emerald-200">{group.title}</p>
+                          <ul className="space-y-2.5">
+                            {group.items.map((item) => (
+                              <li key={item} className="flex items-start gap-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-200">
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                   {/* Pick an accent colour — carried into the editor */}
                   <div className="space-y-2">
-                    <p className="text-sm font-medium text-foreground">
-                      {t("resume.settings.colorTheme") || "Color theme"}
-                    </p>
-                    <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t("resume.settings.colorTheme") || "Color theme"}>
+                    <p className="text-sm font-medium text-foreground">{t("resume.settings.colorTheme")}</p>
+                    <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t("resume.settings.colorTheme")}>
                       {RESUME_COLOR_THEMES.map((theme) => {
                         const active = themeId === theme.id;
+                        const name = t(`resume.settings.colorThemes.${theme.labelKey}`) || theme.label;
                         return (
                           <button
                             key={theme.id}
@@ -297,91 +563,73 @@ const CreateResumeGuide = () => {
                             role="radio"
                             aria-checked={active}
                             onClick={() => setThemeId(theme.id)}
-                            title={t(`resume.settings.colorThemes.${theme.labelKey}`) || theme.label}
-                            aria-label={t(`resume.settings.colorThemes.${theme.labelKey}`) || theme.label}
-                            className={`relative h-8 w-8 rounded-full shrink-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                              active ? "ring-2 ring-offset-2 ring-primary scale-110" : "ring-1 ring-border hover:ring-primary/40 hover:scale-110"
+                            title={name}
+                            aria-label={name}
+                            className={`relative h-8 w-8 shrink-0 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                              active ? "scale-110 ring-2 ring-primary ring-offset-2" : "ring-1 ring-border hover:scale-110 hover:ring-primary/40"
                             }`}
                             style={{ background: theme.accent }}
                           >
-                            {active && (
-                              <Check className="absolute inset-0 m-auto h-4 w-4 text-white drop-shadow" strokeWidth={3} />
-                            )}
+                            {active && <Check className="absolute inset-0 m-auto h-4 w-4 text-white drop-shadow" strokeWidth={3} />}
                           </button>
                         );
                       })}
                     </div>
                   </div>
-
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    <Button size="lg" className="w-full sm:flex-1" onClick={() => goCreate(recommendation.template)}>
-                      {t("resume.templateGuide.useRecommended", { name: templateTitle(recommendation.template) })}
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </div>
-
-                  {recommendation.alternates.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-foreground">{t("resume.templateGuide.alternatesTitle")}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {recommendation.alternates.map((tid) => (
-                          <Button key={tid} variant="outline" size="sm" onClick={() => goCreate(tid)}>
-                            {templateTitle(tid)}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground"
-                      onClick={() => {
-                        setYears("");
-                        setSeniority("");
-                        setFocus("");
-                        setStep(0);
-                      }}
-                    >
-                      {t("resume.templateGuide.restart")}
-                    </Button>
-                    <Link to="/create" className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline sm:text-right">
-                      {t("resume.templateGuide.browseAll")}
-                    </Link>
-                  </div>
                 </div>
-              )}
 
-              {step < RESULT_STEP_INDEX && (
-                <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-between">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={step === 0}
-                    onClick={() => setStep((s) => Math.max(0, s - 1))}
-                    className="gap-1"
-                  >
+                <div className="space-y-2">
+                  <Button size="lg" className="h-12 w-full text-base" onClick={() => goCreate(shownTemplate)}>
+                    {g("useRecommended", { name: templateTitle(shownTemplate) })}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                  <p className="text-center text-xs text-muted-foreground">{g("switchLater")}</p>
+                </div>
+
+                {otherTemplates.length > 0 && (
+                  <div className="space-y-3 border-t pt-6">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{g("alternatesTitle")}</p>
+                      <p className="text-xs text-muted-foreground">{g("alternatesHint")}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      {otherTemplates.map((tid) => (
+                        <button
+                          key={tid}
+                          type="button"
+                          onClick={() => showTemplate(tid)}
+                          className="group overflow-hidden rounded-xl border bg-card text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <div className="h-40 w-full border-b bg-white sm:h-52">
+                            <LandingTemplatePreview templateName={tid} previewScale={0.3} accent={getResumeThemeAccent(themeId)} />
+                          </div>
+                          <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-semibold">{templateTitle(tid)}</span>
+                              {tid === recommendation.template && (
+                                <span className="block text-xs font-medium text-primary">{g("recommendedBadge")}</span>
+                              )}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <Button variant="ghost" size="sm" className="gap-1 self-start text-muted-foreground" onClick={() => goTo(STEP.focus)}>
                     <ChevronLeft className="h-4 w-4" />
                     {t("common.back")}
                   </Button>
-                  <Button type="button" disabled={!canNext} onClick={() => setStep((s) => s + 1)} className="gap-1">
-                    {t("common.next")}
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-
-              {step < RESULT_STEP_INDEX && (
-                <p className="text-center text-sm">
-                  <Link to="/create" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                    {t("resume.templateGuide.skipToTemplates")}
+                  <Link to="/create" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                    {g("browseAll")}
                   </Link>
-                </p>
-              )}
-            </CardContent>
-          </Card>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>

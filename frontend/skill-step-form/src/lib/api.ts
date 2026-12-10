@@ -136,6 +136,34 @@ const tryRefreshToken = async (): Promise<boolean> => {
   }
 };
 
+// ============================================
+// Plan limits (402 Payment Required)
+// ============================================
+
+/** Free-plan AI feature groups, as the backend counts them (api/billing.py). */
+export type AiGroup = "review" | "match" | "writing";
+
+/** Features only Pro and Coaching include. */
+export type ProFeature = "job_tracker" | "job_suggestions";
+
+export type UpgradeReason =
+  | { code: "ai_limit_reached"; group: AiGroup; limit: number; used: number }
+  | { code: "pro_required"; feature: ProFeature }
+  | { code: "portfolio_requires_coach" };
+
+/** Thrown when the user's plan doesn't include what they just tried. */
+export class UpgradeRequiredError extends Error {
+  reason: UpgradeReason;
+  constructor(message: string, reason: UpgradeReason) {
+    super(message);
+    this.name = "UpgradeRequiredError";
+    this.reason = reason;
+  }
+}
+
+/** Window event the app-wide upgrade dialog listens for. */
+export const UPGRADE_REQUIRED_EVENT = "upgrade-required";
+
 // Handle API errors with automatic token refresh
 const handleResponse = async (response: Response, retryFn?: () => Promise<Response>) => {
   if (!response.ok) {
@@ -147,7 +175,21 @@ const handleResponse = async (response: Response, retryFn?: () => Promise<Respon
     } catch (e) {
       error = { detail: `HTTP ${response.status}: ${response.statusText}` };
     }
-    
+
+    if (
+      response.status === 402 &&
+      ["ai_limit_reached", "pro_required", "portfolio_requires_coach"].includes(error?.code)
+    ) {
+      const reason: UpgradeReason =
+        error.code === "ai_limit_reached"
+          ? { code: "ai_limit_reached", group: error.group, limit: error.limit, used: error.used }
+          : error.code === "pro_required"
+            ? { code: "pro_required", feature: error.feature }
+            : { code: "portfolio_requires_coach" };
+      window.dispatchEvent(new CustomEvent<UpgradeReason>(UPGRADE_REQUIRED_EVENT, { detail: reason }));
+      throw new UpgradeRequiredError(String(error.error || "Upgrade required"), reason);
+    }
+
     // Special handling for authentication errors
     if (response.status === 401 && retryFn) {
       // Try to refresh the token
@@ -1186,6 +1228,47 @@ export const healthAPI = {
       headers: createHeaders(false),
     });
     return handleResponse(response);
+  },
+};
+
+// ============================================
+// Billing (plans via Lemon Squeezy)
+// ============================================
+
+export type PlanId = "free" | "pro" | "coach";
+
+export interface BillingStatus {
+  plan: PlanId;
+  status: string | null;
+  renewsAt: string | null;
+  endsAt: string | null;
+  portalUrl: string | null;
+  portfolioAllowed: boolean;
+  /** Job tracker and job suggestions (Pro and Coaching). */
+  proFeatures: boolean;
+  /** limit is null on paid plans (unlimited). */
+  usage: Record<AiGroup, { used: number; limit: number | null }>;
+  checkoutAvailable: boolean;
+}
+
+export const billingAPI = {
+  status: async (): Promise<BillingStatus> => {
+    const makeRequest = () =>
+      fetch(`${API_BASE_URL}/billing/status/`, { headers: createHeaders(true, true) });
+    const response = await makeRequest();
+    return handleResponse(response, makeRequest) as Promise<BillingStatus>;
+  },
+
+  /** Returns the hosted Lemon Squeezy checkout URL for the plan. */
+  checkout: async (plan: Exclude<PlanId, "free">): Promise<{ url: string }> => {
+    const makeRequest = () =>
+      fetch(`${API_BASE_URL}/billing/checkout/`, {
+        method: "POST",
+        headers: createHeaders(true, true),
+        body: JSON.stringify({ plan }),
+      });
+    const response = await makeRequest();
+    return handleResponse(response, makeRequest) as Promise<{ url: string }>;
   },
 };
 

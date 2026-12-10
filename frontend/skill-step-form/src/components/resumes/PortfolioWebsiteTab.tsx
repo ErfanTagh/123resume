@@ -22,9 +22,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { ExternalLink, Globe, Link2, AlertCircle } from "lucide-react";
+import { ExternalLink, Globe, Link2, AlertCircle, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { UPGRADE_REQUIRED_EVENT, type UpgradeReason } from "@/lib/api";
+import { useBillingStatus } from "@/lib/billing";
 
 type PortfolioWebsiteTabProps = {
   resumes: Resume[];
@@ -70,6 +73,9 @@ export function PortfolioWebsiteTab({
   }, [resumes, activeResume, selectedId]);
 
   const selected = resumes.find((r) => r.id === selectedId);
+  const { data: billing } = useBillingStatus();
+  // Unknown status (still loading or failed): let the server decide.
+  const portfolioLocked = !!billing && !billing.portfolioAllowed;
   const publicProfileUrl = (id: string) => `${window.location.origin}/p/${id}`;
 
   const applyResumePatch = (id: string, patch: Partial<Resume>) => {
@@ -96,6 +102,14 @@ export function PortfolioWebsiteTab({
 
   const handlePublish = async (enabled: boolean) => {
     if (!selected) return;
+    // Publishing is part of Pro + Coaching. Check before turning the other resume
+    // off, so a user without the plan never loses a live page halfway.
+    if (enabled && portfolioLocked) {
+      window.dispatchEvent(
+        new CustomEvent<UpgradeReason>(UPGRADE_REQUIRED_EVENT, { detail: { code: "portfolio_requires_coach" } }),
+      );
+      return;
+    }
     setBusy(true);
     try {
       if (enabled) {
@@ -238,6 +252,22 @@ export function PortfolioWebsiteTab({
 
   return (
     <div className="space-y-5 max-w-2xl mx-auto">
+      {portfolioLocked && !publishedId && (
+        <Card className="border-[#5b2a86]/30 bg-[#5b2a86]/[0.04] shadow-sm">
+          <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#5b2a86]/10">
+              <Lock className="h-5 w-5 text-[#5b2a86]" />
+            </div>
+            <div className="flex-1">
+              <p className="font-semibold text-foreground">{t("billing.portfolio.lockedTitle")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("billing.portfolio.lockedBody")}</p>
+            </div>
+            <Button asChild className="bg-[#5b2a86] hover:bg-[#5b2a86]/90">
+              <Link to="/pricing">{t("billing.portfolio.lockedCta")}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
       <Card className="shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

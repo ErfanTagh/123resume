@@ -12,12 +12,14 @@ from rest_framework.response import Response
 from .. import extension_save_job
 from .job_application_views import COLLECTION, _format_doc
 from .resume_views import _mongo_db
+from ..billing import pro_only
 
 _ALLOWED_STATUS = {"saved", "applied"}
 
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@pro_only("job_tracker")
 def save_job(request):
     """
     POST /api/extension/save-job/

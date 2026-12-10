@@ -9,6 +9,7 @@ from bson import ObjectId as BsonObjectId
 from datetime import datetime
 
 from .utils import get_date_or_now
+from .. import billing
 from ..serializers import ResumeSerializer
 # Backend scorer removed - scores are now calculated on frontend
 
@@ -786,6 +787,23 @@ def resume_public_profile_toggle(request, pk):
     enabled = request.data.get('enabled', False)
     if not isinstance(enabled, bool):
         enabled = str(enabled).lower() in ('1', 'true', 'yes')
+
+    # Publishing a portfolio page is part of the Pro + Coaching plan (turning one
+    # off, or changing sections/theme of a live one, is always allowed).
+    if enabled and not billing.can_publish_portfolio(request.user.id):
+        already_live = db.resumes.find_one(
+            {'_id': resume_id, 'user_id': request.user.id, 'public_profile_enabled': True},
+            {'_id': 1},
+        )
+        if not already_live:
+            return Response(
+                {
+                    'error': 'The portfolio page is part of the Pro + Coaching plan.',
+                    'code': 'portfolio_requires_coach',
+                    'upgrade_url': '/pricing',
+                },
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
 
     # One portfolio site per user: enabling a resume turns off all others.
     if enabled:

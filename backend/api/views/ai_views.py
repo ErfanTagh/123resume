@@ -17,6 +17,7 @@ from .. import resume_ai_scoring
 from .. import resume_ai_translate
 from .. import resume_ai_work_bullet
 from .. import resume_ai_work_description
+from ..billing import GROUP_REVIEW, GROUP_WRITING, ai_allowance
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,7 @@ def _resume_without_profile_images(resume: dict) -> dict:
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_WRITING)
 def resume_assistant_chat(request):
     """
     One-shot resume helper chat for logged-in users.
@@ -88,6 +90,7 @@ def resume_assistant_chat(request):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_REVIEW, dedupe="resume")
 def resume_score(request):
     """
     AI resume score for logged-in users (Claude).
@@ -165,6 +168,7 @@ def resume_score(request):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_WRITING)
 def improve_resume(request):
     """
     One-click "Improve my resume" (Claude). Rewrites only free-text fields the
@@ -254,6 +258,7 @@ def improve_resume(request):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_WRITING)
 def translate_resume(request):
     """
     Translate a whole resume between English and German (Claude).
@@ -344,6 +349,7 @@ def translate_resume(request):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_WRITING)
 def suggest_work_bullet(request):
     """
     Suggest one new work-experience bullet (Claude).
@@ -446,6 +452,7 @@ def suggest_work_bullet(request):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_WRITING)
 def improve_work_description(request):
     """
     Improve a work-experience role summary (Claude).

@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ProfessionalTitleAutocomplete } from '@/components/ProfessionalTitleAutocomplete';
+import { BillingCard } from '@/components/billing/BillingCard';
 
 interface UserProfile {
   id?: number;
@@ -143,6 +144,8 @@ export default function Profile() {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
+
+        <BillingCard />
 
         <Card>
           <CardHeader>

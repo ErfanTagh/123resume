@@ -11,6 +11,7 @@ from rest_framework.response import Response
 
 from ..serializers import JobApplicationSerializer
 from .resume_views import _mongo_db
+from ..billing import pro_only
 
 COLLECTION = "job_applications"
 
@@ -47,6 +48,7 @@ def _resume_owned(db, user_id, resume_id):
 
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
+@pro_only("job_tracker")
 def job_application_list(request):
     """List or create job applications for the authenticated user."""
     db = _mongo_db()
@@ -80,6 +82,7 @@ def job_application_list(request):
 
 @api_view(["GET", "PUT", "DELETE"])
 @permission_classes([IsAuthenticated])
+@pro_only("job_tracker")
 def job_application_detail(request, pk):
     """Get, update, or delete a single job application."""
     oid = _parse_object_id(pk)

@@ -1,4 +1,80 @@
 {
+  "billing": {
+    "planNames": {
+      "free": "Free",
+      "pro": "Pro",
+      "coach": "Pro + Coaching"
+    },
+    "groups": {
+      "review": "AI review & score",
+      "match": "Job matching & tailoring",
+      "writing": "AI writing help"
+    },
+    "upgrade": {
+      "limitTitle": "You've reached this month's free limit for {{feature}}",
+      "limitBody": "The Free plan includes {{limit}} uses per month, and they start again on {{date}}. Pro makes AI review, job matching and writing help unlimited for {{price}}/month.",
+      "proFeatureTitle": {
+        "job_tracker": "The job tracker is part of Pro",
+        "job_suggestions": "Job suggestions are part of Pro"
+      },
+      "proFeatureBody": "Pro adds the job tracker, job suggestions and unlimited AI review, job matching and writing help, for {{price}}/month.",
+      "portfolioTitle": "Portfolio websites come with Pro + Coaching",
+      "portfolioBody": "Publish your resume as your own website and get a weekly 1:1 call with Erfan, for {{price}}/month.",
+      "ctaPro": "Upgrade to Pro",
+      "ctaCoach": "Get Pro + Coaching",
+      "comparePlans": "Compare plans",
+      "notNow": "Not now"
+    },
+    "success": {
+      "title": "Welcome to {{plan}}!",
+      "pending": "Activating your plan. This takes a few seconds…",
+      "delayed": "Your payment went through. If your plan doesn't show yet, reload this page in a minute.",
+      "proBody": "Your payment went through. AI review, job matching and writing help are now unlimited.",
+      "coachBody": "Erfan will email you within 24 hours to schedule your first weekly call. Your portfolio website is unlocked too.",
+      "receipt": "Lemon Squeezy has emailed you the receipt.",
+      "toResumes": "Go to my resumes",
+      "toPortfolio": "Set up my portfolio"
+    },
+    "profile": {
+      "title": "Plan & billing",
+      "currentPlan": "Current plan",
+      "renews": "Renews on {{date}}",
+      "ends": "Active until {{date}}, then Free",
+      "pastDue": "Your last payment failed. Please update your payment method.",
+      "usageTitle": "AI uses this month",
+      "usageOf": "{{used}} of {{limit}}",
+      "unlimited": "Unlimited",
+      "resets": "Free uses start again on {{date}}.",
+      "manage": "Manage subscription",
+      "upgrade": "Upgrade",
+      "seePlans": "See plans"
+    },
+    "proGate": {
+      "job_tracker": {
+        "title": "Keep every application in one place",
+        "body": "The job tracker is part of Pro. See where you applied, what's next and which resume you sent.",
+        "points": [
+          "Track every job from saved to offer",
+          "Save jobs from LinkedIn and job sites with the Chrome extension",
+          "Notes, contacts and the resume you sent, per application"
+        ]
+      },
+      "job_suggestions": {
+        "title": "Jobs that fit your resume",
+        "body": "Job suggestions are part of Pro. Openings matched to your job title, city and skills, with direct links to apply.",
+        "points": [
+          "Openings from company career pages, ranked for your resume",
+          "See which of your skills each job asks for",
+          "Save a job to your tracker in one click"
+        ]
+      }
+    },
+    "portfolio": {
+      "lockedTitle": "Your own portfolio website",
+      "lockedBody": "Turn your resume into a personal website you can share with recruiters. Included in Pro + Coaching, together with a weekly 1:1 call with Erfan.",
+      "lockedCta": "See Pro + Coaching"
+    }
+  },
   "common": {
     "appName": "123Resume",
     "loading": "Loading...",
@@ -1346,27 +1422,117 @@
       "useTemplate": "Use This Template"
     },
     "pricing": {
-      "title": "Simple, Transparent Pricing",
-      "subtitle": "Build professional resumes without breaking the bank",
-      "free": "Free",
-      "forever": "/forever",
-      "premium": "Premium",
-      "month": "/month",
-      "comingSoon": "Coming Soon",
-      "unlimitedResumes": "Unlimited resume creation",
-      "allTemplates": "All 4 professional templates",
-      "aiSuggestions": "AI-powered suggestions",
-      "pdfDownload": "PDF download",
-      "saveAndEdit": "Save and edit anytime",
-      "atsOptimized": "ATS-optimized formatting",
-      "everythingInFree": "Everything in Free",
-      "advancedAnalysis": "Advanced AI resume analysis",
-      "coverLetterBuilder": "Cover letter builder",
-      "prioritySupport": "Priority support",
-      "analytics": "Resume analytics & insights",
-      "customBranding": "Custom branding options",
-      "getStartedFree": "Get Started Free",
-      "allPlansInclude": "All plans include our core features. No credit card required to get started."
+      "badge": "Pricing",
+      "title": "Land the job faster",
+      "subtitle": "Build your resume for free. Upgrade for job tools and unlimited AI help, or get a coach who checks in on you every week.",
+      "perMonth": "/month",
+      "forever": "forever",
+      "vatNote": "Prices include VAT. Billed monthly, cancel anytime.",
+      "mostPopular": "Most popular",
+      "personal": "Personal coaching",
+      "currentPlan": "Your current plan",
+      "comingSoon": "Coming soon",
+      "checkoutError": "We couldn't open the checkout. Please try again.",
+      "plans": {
+        "free": {
+          "name": "Free",
+          "tagline": "Everything you need to build a great resume.",
+          "cta": "Start for free",
+          "features": [
+            "Unlimited resumes",
+            "All 8 professional templates",
+            "PDF download",
+            "Cover letters",
+            "3 AI reviews, 3 job matches and 3 AI writing helps per month"
+          ]
+        },
+        "pro": {
+          "name": "Pro",
+          "tagline": "Find jobs, track them, and polish every application.",
+          "cta": "Get Pro",
+          "features": [
+            "Everything in Free",
+            "Job tracker, with the Chrome extension",
+            "Job suggestions matched to your resume",
+            "Unlimited AI review & score",
+            "Unlimited job matching & tailoring",
+            "Unlimited AI writing: bullet ideas, rewrites, translation, resume import"
+          ]
+        },
+        "coach": {
+          "name": "Pro + Coaching",
+          "tagline": "A personal coach in your corner, every week.",
+          "cta": "Get coaching",
+          "features": [
+            "Everything in Pro",
+            "A weekly 1:1 call with Erfan, founder of 123Resume",
+            "Personal feedback on your resume and applications",
+            "Your own portfolio website"
+          ]
+        }
+      },
+      "why": {
+        "title": "Why go Pro?",
+        "items": [
+          {
+            "title": "Find jobs and keep track",
+            "body": "Get openings matched to your resume, save jobs from any job site with the Chrome extension, and follow every application from saved to offer."
+          },
+          {
+            "title": "Tailor every application",
+            "body": "Paste a job ad, see how well you match and get concrete edits for that role. Free includes 3 per month, Pro has no limit."
+          },
+          {
+            "title": "Know your resume is ready",
+            "body": "Re-score your resume after every change until it reads clearly to both applicant tracking systems and recruiters."
+          },
+          {
+            "title": "Write faster",
+            "body": "AI bullet ideas, rewrites and English ⇄ German translation whenever you need them, without counting."
+          }
+        ]
+      },
+      "compare": {
+        "title": "Compare plans",
+        "feature": "Feature",
+        "perMonthShort": "{{count}} per month",
+        "unlimited": "Unlimited",
+        "rows": {
+          "resumes": "Resumes, all 8 templates, PDF download",
+          "coverLetters": "Cover letters",
+          "tracker": "Job tracker and job suggestions",
+          "review": "AI review & score",
+          "match": "Job matching & tailoring",
+          "writing": "AI writing help",
+          "portfolio": "Portfolio website",
+          "coaching": "Weekly 1:1 coaching call"
+        }
+      },
+      "faq": {
+        "title": "Questions",
+        "items": [
+          {
+            "q": "Can I cancel anytime?",
+            "a": "Yes. Cancel from your profile in a few clicks. You keep your plan until the end of the month you paid for, then you're back on Free. Your resumes always stay."
+          },
+          {
+            "q": "What counts as an AI use?",
+            "a": "Each AI review, each job match or tailoring, and each AI writing request (bullet idea, rewrite, translation, resume import) counts once. Re-scoring an unchanged resume doesn't count. Free uses reset on the 1st of every month."
+          },
+          {
+            "q": "How does the coaching work?",
+            "a": "After you subscribe, Erfan emails you within 24 hours to find a weekly time that suits you. Each week you go through your resume, your applications and your next steps together."
+          },
+          {
+            "q": "Are cover letters free?",
+            "a": "Yes. Cover letters are included in every plan, with no limit."
+          },
+          {
+            "q": "Who handles the payment?",
+            "a": "Payments are processed by Lemon Squeezy, our reseller. They accept cards and PayPal, charge the correct VAT and send your invoice."
+          }
+        ]
+      }
     },
     "careers": {
       "title": "Join Our Team",

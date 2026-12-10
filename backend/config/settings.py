@@ -153,6 +153,17 @@ JOB_SUGGESTIONS_CACHE_HOURS = int(os.getenv('JOB_SUGGESTIONS_CACHE_HOURS', '24')
 JOB_SUGGESTIONS_USER_DAILY_LIMIT = int(os.getenv('JOB_SUGGESTIONS_USER_DAILY_LIMIT', '1'))
 JOB_SUGGESTIONS_TOTAL_DAILY_LIMIT = int(os.getenv('JOB_SUGGESTIONS_TOTAL_DAILY_LIMIT', '10'))
 
+# Billing: Lemon Squeezy is the merchant of record (charges VAT, issues invoices).
+# Pro = €7.99/month, Coaching = €29.99/month (Pro + weekly call + portfolio page).
+LEMONSQUEEZY_API_KEY = os.getenv('LEMONSQUEEZY_API_KEY', '').strip()
+LEMONSQUEEZY_STORE_ID = os.getenv('LEMONSQUEEZY_STORE_ID', '').strip()
+LEMONSQUEEZY_WEBHOOK_SECRET = os.getenv('LEMONSQUEEZY_WEBHOOK_SECRET', '').strip()
+LEMONSQUEEZY_VARIANT_PRO = os.getenv('LEMONSQUEEZY_VARIANT_PRO', '').strip()
+LEMONSQUEEZY_VARIANT_COACH = os.getenv('LEMONSQUEEZY_VARIANT_COACH', '').strip()
+# Free plan: uses per month of each limited AI feature group.
+FREE_AI_MONTHLY_LIMIT = int(os.getenv('FREE_AI_MONTHLY_LIMIT', '3'))
+SITE_URL = os.getenv('SITE_URL', 'https://123resume.de').strip().rstrip('/')
+
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [

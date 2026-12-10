@@ -12,6 +12,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from ..billing import GROUP_MATCH, ai_allowance
 
 logger = logging.getLogger(__name__)
 
@@ -204,6 +205,7 @@ def _match_with_embeddings(resume_text, job_title, job_description, resume_id):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_MATCH)
 def match_resume_to_job(request, resume_id):
     """
     Match a saved resume to a job description.
@@ -411,6 +413,7 @@ def generate_resume_cover_letter(request, resume_id):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@ai_allowance(GROUP_MATCH)
 def tailor_resume_suggestions(request, resume_id):
     """
     Incremental resume tailoring suggestions for a job (~20% match boost per round).

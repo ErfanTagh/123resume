@@ -9,6 +9,7 @@ from rest_framework.decorators import api_view, permission_classes, parser_class
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
+from ..billing import GROUP_WRITING, ai_allowance
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +17,7 @@ logger = logging.getLogger(__name__)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
+@ai_allowance(GROUP_WRITING, dedupe=None)
 def parse_resume(request):
     """
     Parse uploaded resume (PDF or text) and return structured data.

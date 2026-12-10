@@ -20,6 +20,7 @@ from .ats_openings_views import job_openings
 from .extension_views import save_job
 from .feedback_views import send_feedback
 from .ai_views import resume_assistant_chat, resume_score, suggest_work_bullet, improve_work_description, improve_resume, translate_resume
+from .billing_views import billing_status, billing_checkout, lemonsqueezy_webhook
 
 __all__ = [
     'resume_list',
@@ -48,5 +49,8 @@ __all__ = [
     'improve_work_description',
     'improve_resume',
     'translate_resume',
+    'billing_status',
+    'billing_checkout',
+    'lemonsqueezy_webhook',
 ]
 

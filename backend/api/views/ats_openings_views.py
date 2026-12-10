@@ -12,10 +12,12 @@ from rest_framework.response import Response
 from .. import ats_openings
 from ..job_suggestions import resume_search_defaults, resume_skills
 from .resume_views import _mongo_db
+from ..billing import pro_only
 
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
+@pro_only("job_suggestions")
 def job_openings(request):
     """
     GET /api/job-openings/?resume_id=<id>

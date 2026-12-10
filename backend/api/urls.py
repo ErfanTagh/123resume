@@ -32,6 +32,11 @@ urlpatterns = [
     path('job-applications/', views.job_application_list, name='job-application-list'),
     path('job-applications/<str:pk>/', views.job_application_detail, name='job-application-detail'),
     path('job-suggestions/', views.job_suggestions, name='job-suggestions'),
+
+    # Billing (Lemon Squeezy)
+    path('billing/status/', views.billing_status, name='billing-status'),
+    path('billing/checkout/', views.billing_checkout, name='billing-checkout'),
+    path('billing/webhook/', views.lemonsqueezy_webhook, name='billing-webhook'),
     path('job-openings/', views.job_openings, name='job-openings'),
     path('extension/save-job/', views.save_job, name='extension-save-job'),
 

@@ -1,4 +1,80 @@
 {
+  "billing": {
+    "planNames": {
+      "free": "Kostenlos",
+      "pro": "Pro",
+      "coach": "Pro + Coaching"
+    },
+    "groups": {
+      "review": "KI-Bewertung",
+      "match": "Job-Abgleich und Anpassung",
+      "writing": "KI-Schreibhilfe"
+    },
+    "upgrade": {
+      "limitTitle": "Kostenlose Nutzungen für „{{feature}}“ sind diesen Monat aufgebraucht",
+      "limitBody": "Der kostenlose Plan enthält {{limit}} Nutzungen pro Monat; sie beginnen am {{date}} neu. Mit Pro nutzen Sie KI-Bewertung, Job-Abgleich und Schreibhilfe ohne Limit für {{price}}/Monat.",
+      "proFeatureTitle": {
+        "job_tracker": "Bewerbungen verfolgen ist Teil von Pro",
+        "job_suggestions": "Jobvorschläge sind Teil von Pro"
+      },
+      "proFeatureBody": "Pro bietet Bewerbungen verfolgen, Jobvorschläge sowie KI-Bewertung, Job-Abgleich und Schreibhilfe ohne Limit, für {{price}}/Monat.",
+      "portfolioTitle": "Portfolio-Websites gibt es mit Pro + Coaching",
+      "portfolioBody": "Veröffentlichen Sie Ihren Lebenslauf als eigene Website und erhalten Sie ein wöchentliches 1:1-Gespräch mit Erfan, für {{price}}/Monat.",
+      "ctaPro": "Auf Pro upgraden",
+      "ctaCoach": "Pro + Coaching holen",
+      "comparePlans": "Pläne vergleichen",
+      "notNow": "Nicht jetzt"
+    },
+    "success": {
+      "title": "Willkommen bei {{plan}}!",
+      "pending": "Ihr Plan wird aktiviert. Das dauert nur ein paar Sekunden…",
+      "delayed": "Ihre Zahlung ist eingegangen. Falls Ihr Plan noch nicht angezeigt wird, laden Sie die Seite in einer Minute neu.",
+      "proBody": "Ihre Zahlung ist eingegangen. KI-Bewertung, Job-Abgleich und Schreibhilfe sind jetzt unbegrenzt.",
+      "coachBody": "Erfan meldet sich innerhalb von 24 Stunden per E-Mail, um Ihr erstes wöchentliches Gespräch zu planen. Ihre Portfolio-Website ist ebenfalls freigeschaltet.",
+      "receipt": "Lemon Squeezy hat Ihnen die Quittung per E-Mail geschickt.",
+      "toResumes": "Zu meinen Lebensläufen",
+      "toPortfolio": "Portfolio einrichten"
+    },
+    "profile": {
+      "title": "Plan & Abrechnung",
+      "currentPlan": "Aktueller Plan",
+      "renews": "Verlängert sich am {{date}}",
+      "ends": "Aktiv bis {{date}}, danach Kostenlos",
+      "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Zahlungsmethode.",
+      "usageTitle": "KI-Nutzungen diesen Monat",
+      "usageOf": "{{used}} von {{limit}}",
+      "unlimited": "Unbegrenzt",
+      "resets": "Kostenlose Nutzungen beginnen am {{date}} neu.",
+      "manage": "Abo verwalten",
+      "upgrade": "Upgraden",
+      "seePlans": "Pläne ansehen"
+    },
+    "proGate": {
+      "job_tracker": {
+        "title": "Alle Bewerbungen an einem Ort",
+        "body": "Bewerbungen verfolgen ist Teil von Pro. Sehen Sie, wo Sie sich beworben haben, was als Nächstes ansteht und welchen Lebenslauf Sie geschickt haben.",
+        "points": [
+          "Jeden Job verfolgen, vom Merken bis zum Angebot",
+          "Jobs von LinkedIn und Jobseiten mit der Chrome-Erweiterung speichern",
+          "Notizen, Ansprechpartner und der gesendete Lebenslauf je Bewerbung"
+        ]
+      },
+      "job_suggestions": {
+        "title": "Jobs, die zu Ihrem Lebenslauf passen",
+        "body": "Jobvorschläge sind Teil von Pro. Stellen passend zu Ihrem Jobtitel, Ihrer Stadt und Ihren Fähigkeiten, mit direktem Link zur Bewerbung.",
+        "points": [
+          "Stellen von Karriereseiten der Unternehmen, sortiert nach Ihrem Lebenslauf",
+          "Sehen, welche Ihrer Fähigkeiten jeder Job verlangt",
+          "Einen Job mit einem Klick in Ihre Bewerbungen übernehmen"
+        ]
+      }
+    },
+    "portfolio": {
+      "lockedTitle": "Ihre eigene Portfolio-Website",
+      "lockedBody": "Machen Sie aus Ihrem Lebenslauf eine persönliche Website, die Sie mit Recruitern teilen können. Enthalten in Pro + Coaching, zusammen mit einem wöchentlichen 1:1-Gespräch mit Erfan.",
+      "lockedCta": "Pro + Coaching ansehen"
+    }
+  },
   "common": {
     "appName": "123Resume",
     "loading": "Lädt...",
@@ -1346,27 +1422,117 @@
       "useTemplate": "Diese Vorlage verwenden"
     },
     "pricing": {
-      "title": "Einfache, transparente Preise",
-      "subtitle": "Erstellen Sie professionelle Lebensläufe ohne die Bank zu sprengen",
-      "free": "Kostenlos",
-      "forever": "/für immer",
-      "premium": "Premium",
-      "month": "/Monat",
-      "comingSoon": "Demnächst verfügbar",
-      "unlimitedResumes": "Unbegrenzte Lebenslauf-Erstellung",
-      "allTemplates": "Alle 4 professionellen Vorlagen",
-      "aiSuggestions": "KI-gestützte Vorschläge",
-      "pdfDownload": "PDF-Download",
-      "saveAndEdit": "Jederzeit speichern und bearbeiten",
-      "atsOptimized": "ATS-optimierte Formatierung",
-      "everythingInFree": "Alles aus Kostenlos",
-      "advancedAnalysis": "Erweiterte KI-Lebenslaufanalyse",
-      "coverLetterBuilder": "Anschreiben-Generator",
-      "prioritySupport": "Prioritäts-Support",
-      "analytics": "Lebenslauf-Analysen & Einblicke",
-      "customBranding": "Individuelle Branding-Optionen",
-      "getStartedFree": "Kostenlos starten",
-      "allPlansInclude": "Alle Pläne beinhalten unsere Kernfunktionen. Keine Kreditkarte erforderlich, um zu beginnen."
+      "badge": "Preise",
+      "title": "Schneller zum Job",
+      "subtitle": "Erstellen Sie Ihren Lebenslauf kostenlos. Mit einem Upgrade erhalten Sie Job-Tools und KI ohne Limit oder einen Coach, der jede Woche nach Ihnen schaut.",
+      "perMonth": "/Monat",
+      "forever": "für immer",
+      "vatNote": "Preise inkl. MwSt. Monatliche Abrechnung, jederzeit kündbar.",
+      "mostPopular": "Am beliebtesten",
+      "personal": "Persönliches Coaching",
+      "currentPlan": "Ihr aktueller Plan",
+      "comingSoon": "Bald verfügbar",
+      "checkoutError": "Die Bezahlseite konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
+      "plans": {
+        "free": {
+          "name": "Kostenlos",
+          "tagline": "Alles, was Sie für einen starken Lebenslauf brauchen.",
+          "cta": "Kostenlos starten",
+          "features": [
+            "Unbegrenzt viele Lebensläufe",
+            "Alle 8 professionellen Vorlagen",
+            "PDF-Download",
+            "Anschreiben",
+            "3 KI-Bewertungen, 3 Job-Abgleiche und 3 KI-Schreibhilfen pro Monat"
+          ]
+        },
+        "pro": {
+          "name": "Pro",
+          "tagline": "Jobs finden, verfolgen und jede Bewerbung verbessern.",
+          "cta": "Pro holen",
+          "features": [
+            "Alles aus Kostenlos",
+            "Bewerbungen verfolgen, mit der Chrome-Erweiterung",
+            "Jobvorschläge passend zu Ihrem Lebenslauf",
+            "Unbegrenzte KI-Bewertung",
+            "Unbegrenzter Job-Abgleich und Anpassung",
+            "Unbegrenzte KI-Schreibhilfe: Stichpunkte, Verbesserungen, Übersetzung, Lebenslauf-Import"
+          ]
+        },
+        "coach": {
+          "name": "Pro + Coaching",
+          "tagline": "Ein persönlicher Coach an Ihrer Seite, jede Woche.",
+          "cta": "Coaching holen",
+          "features": [
+            "Alles aus Pro",
+            "Ein wöchentliches 1:1-Gespräch mit Erfan, dem Gründer von 123Resume",
+            "Persönliches Feedback zu Ihrem Lebenslauf und Ihren Bewerbungen",
+            "Ihre eigene Portfolio-Website"
+          ]
+        }
+      },
+      "why": {
+        "title": "Warum Pro?",
+        "items": [
+          {
+            "title": "Jobs finden und den Überblick behalten",
+            "body": "Erhalten Sie passende Stellen zu Ihrem Lebenslauf, speichern Sie Jobs von jeder Jobseite mit der Chrome-Erweiterung und verfolgen Sie jede Bewerbung bis zum Angebot."
+          },
+          {
+            "title": "Jede Bewerbung passend machen",
+            "body": "Fügen Sie eine Stellenanzeige ein, sehen Sie, wie gut Sie passen, und erhalten Sie konkrete Änderungen für genau diese Stelle. Kostenlos 3 pro Monat, mit Pro ohne Limit."
+          },
+          {
+            "title": "Wissen, dass Ihr Lebenslauf bereit ist",
+            "body": "Bewerten Sie Ihren Lebenslauf nach jeder Änderung neu, bis er für Bewerbermanagement-Systeme und Recruiter klar lesbar ist."
+          },
+          {
+            "title": "Schneller schreiben",
+            "body": "KI-Stichpunkte, Verbesserungen und Übersetzung Deutsch ⇄ Englisch, wann immer Sie sie brauchen, ohne mitzuzählen."
+          }
+        ]
+      },
+      "compare": {
+        "title": "Pläne vergleichen",
+        "feature": "Funktion",
+        "perMonthShort": "{{count}} pro Monat",
+        "unlimited": "Unbegrenzt",
+        "rows": {
+          "resumes": "Lebensläufe, alle 8 Vorlagen, PDF-Download",
+          "coverLetters": "Anschreiben",
+          "tracker": "Bewerbungen und Jobvorschläge",
+          "review": "KI-Bewertung",
+          "match": "Job-Abgleich und Anpassung",
+          "writing": "KI-Schreibhilfe",
+          "portfolio": "Portfolio-Website",
+          "coaching": "Wöchentliches 1:1-Coaching-Gespräch"
+        }
+      },
+      "faq": {
+        "title": "Fragen",
+        "items": [
+          {
+            "q": "Kann ich jederzeit kündigen?",
+            "a": "Ja. Sie kündigen mit wenigen Klicks in Ihrem Profil. Ihr Plan läuft bis zum Ende des bezahlten Monats, danach nutzen Sie wieder die kostenlose Version. Ihre Lebensläufe bleiben immer erhalten."
+          },
+          {
+            "q": "Was zählt als KI-Nutzung?",
+            "a": "Jede KI-Bewertung, jeder Job-Abgleich bzw. jede Anpassung und jede KI-Schreibhilfe (Stichpunkt, Verbesserung, Übersetzung, Lebenslauf-Import) zählt einmal. Eine erneute Bewertung eines unveränderten Lebenslaufs zählt nicht. Die kostenlosen Nutzungen beginnen am 1. jedes Monats neu."
+          },
+          {
+            "q": "Wie läuft das Coaching ab?",
+            "a": "Nach Ihrem Abschluss meldet sich Erfan innerhalb von 24 Stunden per E-Mail, um einen wöchentlichen Termin zu finden, der Ihnen passt. Jede Woche gehen Sie gemeinsam Ihren Lebenslauf, Ihre Bewerbungen und die nächsten Schritte durch."
+          },
+          {
+            "q": "Sind Anschreiben kostenlos?",
+            "a": "Ja. Anschreiben sind in jedem Plan ohne Limit enthalten."
+          },
+          {
+            "q": "Wer wickelt die Zahlung ab?",
+            "a": "Zahlungen laufen über Lemon Squeezy, unseren Wiederverkäufer. Sie können mit Karte oder PayPal zahlen; Lemon Squeezy berechnet die richtige MwSt. und schickt Ihnen die Rechnung."
+          }
+        ]
+      }
     },
     "careers": {
       "title": "Werden Sie Teil unseres Teams",

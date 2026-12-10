@@ -23,6 +23,7 @@ from ..job_suggestions import (
     user_level,
 )
 from .resume_views import _mongo_db
+from ..billing import pro_only
 
 
 def _posted_at(date_str):
@@ -65,6 +66,7 @@ def _to_suggested(job):
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
+@pro_only("job_suggestions")
 def job_suggestions(request):
     """
     GET /api/job-suggestions/?resume_id=<id>[&q=<keywords>&location=<place>&country=<c>]

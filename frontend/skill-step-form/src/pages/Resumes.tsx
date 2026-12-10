@@ -9,6 +9,7 @@ import type { TranslationCategory } from '@/lib/translationCategories';
 import { ResumeTranslateControls } from '@/components/cv-form/ResumeTranslateControls';
 import { JobMatchingPanel } from '@/components/resumes/JobMatchingPanel';
 import { JobTrackerPanel } from '@/components/resumes/JobTrackerPanel';
+import { ProFeatureGate } from '@/components/billing/ProFeatureGate';
 import { JobSuggestionsPanel } from '@/components/resumes/JobSuggestionsPanel';
 import { PortfolioWebsiteTab } from '@/components/resumes/PortfolioWebsiteTab';
 import { ResumesTabBar } from '@/components/resumes/ResumesTabBar';
@@ -741,14 +742,18 @@ export default function Resumes() {
             value="job-suggestions"
             className="mt-0 focus-visible:outline-none animate-in fade-in-50 slide-in-from-bottom-2 duration-300"
           >
-            <JobSuggestionsPanel resumes={resumes} isLoadingResumes={isLoading} />
+            <ProFeatureGate feature="job_suggestions">
+              <JobSuggestionsPanel resumes={resumes} isLoadingResumes={isLoading} />
+            </ProFeatureGate>
           </TabsContent>
 
           <TabsContent
             value="job-tracker"
             className="mt-0 focus-visible:outline-none animate-in fade-in-50 slide-in-from-bottom-2 duration-300"
           >
-            <JobTrackerPanel resumes={resumes} />
+            <ProFeatureGate feature="job_tracker">
+              <JobTrackerPanel resumes={resumes} />
+            </ProFeatureGate>
           </TabsContent>
 
           <TabsContent

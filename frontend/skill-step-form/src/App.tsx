@@ -40,6 +40,8 @@ import Careers from "./pages/Careers";
 import Contact from "./pages/Contact";
 import Templates from "./pages/Templates";
 import Pricing from "./pages/Pricing";
+import BillingSuccess from "./pages/BillingSuccess";
+import { UpgradeDialog } from "./components/billing/UpgradeDialog";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Impressum from "./pages/Impressum";
@@ -117,6 +119,14 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/billing/success"
+            element={
+              <ProtectedRoute>
+                <BillingSuccess />
+              </ProtectedRoute>
+            }
+          />
           {/* Site rail persists across Dashboard + marketing pages */}
           <Route element={<SiteNavLayout />}>
             <Route
@@ -170,6 +180,7 @@ const AppRoutes = () => {
         </Routes>
       </main>
       {!hideHeaderFooter && <Footer />}
+      <UpgradeDialog />
     </div>
   );
 };

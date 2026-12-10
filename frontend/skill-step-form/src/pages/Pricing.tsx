@@ -182,13 +182,12 @@ const Pricing = () => {
         url="https://123resume.de/pricing"
       />
       <div className="min-h-screen bg-background">
-        {/* Hero + plans: white with the homepage's sunset glow and faint grid */}
+        {/* Hero + plans: white with the homepage's sunset glow */}
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             <div className="absolute -top-10 left-[15%] h-72 w-72 rounded-full bg-[hsl(var(--sunset-violet)/0.18)] blur-[100px] sm:h-[480px] sm:w-[480px]" />
             <div className="absolute top-40 right-[10%] h-64 w-64 rounded-full bg-[hsl(var(--sunset-pink)/0.14)] blur-[90px] sm:h-[420px] sm:w-[420px]" />
             <div className="absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-[hsl(var(--sunset-orange)/0.14)] blur-[80px] sm:h-96 sm:w-96" />
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border)/0.3)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.3)_1px,transparent_1px)] bg-[size:60px_60px] [mask-image:radial-gradient(ellipse_55%_45%_at_50%_25%,black_40%,transparent_100%)]" />
           </div>
           <div className="container relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
             <div className="mx-auto mb-14 max-w-2xl text-center">

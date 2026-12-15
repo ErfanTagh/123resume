@@ -487,11 +487,57 @@
       "recommendationCta": "Unsicher? Kurz beantworten — wir schlagen eine passende Vorlage vor."
     },
     "templateGuide": {
+      "haveResumeLabel": "Haben Sie schon einen Lebenslauf?",
+      "haveResumeSubtitle": "Wenn ja, lesen wir ihn ein, übernehmen Ihre Angaben und richten alles für Sie ein.",
+      "haveResume": {
+        "yes": {
+          "title": "Ja, ich habe einen",
+          "hint": "Laden Sie ihn als PDF hoch. Wir übernehmen Ihre Angaben und wählen die passende Vorlage und Einstellungen."
+        },
+        "no": {
+          "title": "Nein, ich fange neu an",
+          "hint": "Beantworten Sie 5 kurze Fragen und wir legen einen passenden Lebenslauf an."
+        }
+      },
+      "uploadLabel": "Lebenslauf hochladen",
+      "uploadSubtitle": "PDF- oder Textdatei. Wir lesen sie ein, übernehmen Ihre Angaben und wählen die beste Vorlage und Einstellungen für Sie.",
+      "uploadSignInTitle": "Melden Sie sich an, um Ihren Lebenslauf hochzuladen",
+      "uploadSignInBody": "Zum Einlesen und Speichern brauchen Sie ein kostenloses Konto. Danach kommen Sie direkt hierher zurück.",
+      "signIn": "Anmelden",
+      "signUp": "Kostenloses Konto erstellen",
+      "noFileInstead": "Keine Datei zur Hand? Dann beantworten Sie ein paar Fragen",
+      "aiThinking": "Wir wählen die beste Vorlage und Einstellungen für Sie …",
+      "aiThinkingHint": "Unsere KI sieht sich Ihre {{source}} an. Das dauert ein paar Sekunden.",
+      "aiSourceResume": "Lebenslauf-Angaben",
+      "aiSourceAnswers": "Antworten",
+      "aiBadge": "Von der KI gewählt",
+      "importedNote": "Ihre Angaben aus dem hochgeladenen Lebenslauf sind schon eingetragen.",
+      "settingsTitle": "Diese Einstellungen haben wir für Sie gewählt",
+      "settingsHint": "Sie können alles im Editor ändern.",
+      "settings": {
+        "language": "Abschnittstitel auf {{name}}",
+        "theme": "Akzentfarbe {{name}}",
+        "fontSize": {
+          "small": "Kompakte Schrift, damit mehr auf eine Seite passt",
+          "medium": "Normale Schriftgröße",
+          "large": "Größere Schrift für einen kurzen Lebenslauf"
+        },
+        "order": "Reihenfolge: {{order}}"
+      },
+      "languageNames": {
+        "en": "Englisch",
+        "de": "Deutsch",
+        "es": "Spanisch",
+        "fr": "Französisch",
+        "it": "Italienisch",
+        "pt": "Portugiesisch",
+        "tr": "Türkisch"
+      },
       "pageTitle": "Vorlage wählen — 123Resume",
       "pageDescription": "5 kurze Fragen — wir legen Ihren Lebenslauf mit einer Vorlage an, die zu Stelle, Erfahrung und Bewerbungsland passt.",
       "badge": "Kurz-Guide",
       "title": "Richten wir Ihren Lebenslauf ein",
-      "subtitle": "5 kurze Fragen, etwa eine Minute. Wir wählen eine passende Vorlage und legen Ihren Lebenslauf für Sie an.",
+      "subtitle": "Etwa eine Minute. Unsere KI wählt die passende Vorlage und Einstellungen und legt Ihren Lebenslauf an.",
       "stepIndicator": "Frage {{current}} von {{total}}",
       "languageLabel": "Sprache des Lebenslaufs",
       "languageSubtitle": "Wir stellen die Website darauf um, damit Menüs, Schritte und Bezeichnungen zur gewählten Sprache passen.",

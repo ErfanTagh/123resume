@@ -487,11 +487,57 @@
       "recommendationCta": "Not sure? Get a personalized template suggestion."
     },
     "templateGuide": {
+      "haveResumeLabel": "Do you already have a resume?",
+      "haveResumeSubtitle": "If you do, we read it, fill in your details and set everything up for you.",
+      "haveResume": {
+        "yes": {
+          "title": "Yes, I have one",
+          "hint": "Upload it as a PDF. We copy your details over and pick the template and settings that suit you."
+        },
+        "no": {
+          "title": "No, start from scratch",
+          "hint": "Answer 5 quick questions and we set up a resume that fits you."
+        }
+      },
+      "uploadLabel": "Upload your resume",
+      "uploadSubtitle": "PDF or text file. We read it, fill in your details and pick the best template and settings for you.",
+      "uploadSignInTitle": "Sign in to upload your resume",
+      "uploadSignInBody": "We need a free account to read and save your resume. You come straight back here afterwards.",
+      "signIn": "Sign in",
+      "signUp": "Create a free account",
+      "noFileInstead": "No file at hand? Answer a few questions instead",
+      "aiThinking": "Picking the best template and settings for you…",
+      "aiThinkingHint": "Our AI is looking at your {{source}}. This takes a few seconds.",
+      "aiSourceResume": "resume",
+      "aiSourceAnswers": "answers",
+      "aiBadge": "Picked by AI",
+      "importedNote": "Your details from the uploaded resume are already filled in.",
+      "settingsTitle": "Settings we chose for you",
+      "settingsHint": "You can change all of this in the editor.",
+      "settings": {
+        "language": "Section titles in {{name}}",
+        "theme": "{{name}} accent color",
+        "fontSize": {
+          "small": "Compact text, so more fits on a page",
+          "medium": "Standard text size",
+          "large": "Larger text for a short resume"
+        },
+        "order": "Order: {{order}}"
+      },
+      "languageNames": {
+        "en": "English",
+        "de": "German",
+        "es": "Spanish",
+        "fr": "French",
+        "it": "Italian",
+        "pt": "Portuguese",
+        "tr": "Turkish"
+      },
       "pageTitle": "Pick a resume template — 123Resume",
       "pageDescription": "Answer 5 quick questions and we will set up a resume with a template that fits your job, experience and where you apply.",
       "badge": "Quick guide",
       "title": "Let's set up your resume",
-      "subtitle": "5 quick questions, about a minute. We pick a template that fits and start your resume for you.",
+      "subtitle": "About a minute. Our AI picks the template and settings that fit you and starts your resume.",
       "stepIndicator": "Question {{current}} of {{total}}",
       "languageLabel": "Résumé language",
       "languageSubtitle": "We switch the whole site to match so section titles, buttons, and tips are in the same language as your CV.",

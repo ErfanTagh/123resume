@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useNavigationType } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { ResumeUpload } from "@/components/cv-form/ResumeUpload";
+import { resumeAPI, type ResumeSetupRecommendation } from "@/lib/api";
+import { saveGuideImport, loadGuideImport, clearGuideImport } from "@/lib/createGuideHandoff";
 import { LandingTemplatePreview } from "@/pages/LandingTemplatePreview";
 import {
   CAREER_STAGE_PROFILE,
@@ -15,15 +19,19 @@ import {
   type CareerStage,
   type JobSearchFocus,
 } from "@/lib/templateGuideRecommendations";
-import type { CVTemplate } from "@/components/cv-form/types";
+import type { CVFormData, CVTemplate } from "@/components/cv-form/types";
 import { isProTemplate } from "@/lib/landingTemplateCatalog";
 import { TemplateShowcaseBadge } from "@/components/landing/TemplateShowcaseBadge";
 import { RESUME_COLOR_THEMES, DEFAULT_RESUME_THEME_ID, getResumeThemeAccent } from "@/lib/resumeColorThemes";
-import { ArrowRight, ChevronLeft, Sparkles, Check, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ChevronLeft, Sparkles, Check, CheckCircle2, Loader2, SlidersHorizontal } from "lucide-react";
 
-/** Question steps: 0 language, 1 job title, 2 region, 3 career stage, 4 focus. */
-const STEP = { language: 0, jobTitle: 1, region: 2, stage: 3, focus: 4, result: 5 } as const;
-const QUESTION_COUNT = 5;
+/**
+ * Two paths after the first question ("Do you already have a resume?"):
+ * yes → upload → result; no → language, job title, region, stage, focus → result.
+ */
+const STEP = { start: 0, upload: 1, language: 2, jobTitle: 3, region: 4, stage: 5, focus: 6, result: 7 } as const;
+const SCRATCH_STEPS = [STEP.start, STEP.language, STEP.jobTitle, STEP.region, STEP.stage, STEP.focus] as const;
+const UPLOAD_STEPS = [STEP.start, STEP.upload] as const;
 /** Long enough to see the choice register, short enough to feel instant. */
 const ADVANCE_DELAY_MS = 220;
 const JOB_TITLE_MAX = 80;
@@ -33,6 +41,14 @@ const STORAGE_KEY = "createGuideAnswers";
 const REGIONS = ["us", "uk", "dach", "eu"] as const;
 const STAGES = ["entry", "mid", "senior", "lead"] as const;
 const FOCUSES = ["ats", "balanced", "standout"] as const;
+const HAS_RESUME = ["yes", "no"] as const;
+type HasResume = (typeof HAS_RESUME)[number];
+
+/** Rough career stage from an uploaded resume, for the rules-based fallback. */
+const stageFromResume = (data: Partial<CVFormData> | null): CareerStage => {
+  const roles = Array.isArray(data?.workExperience) ? data.workExperience.length : 0;
+  return roles <= 1 ? "entry" : roles <= 3 ? "mid" : roles <= 6 ? "senior" : "lead";
+};
 
 const TEMPLATE_TITLE_KEY: Record<CVTemplate, string> = {
   modern: "templateModern",
@@ -58,6 +74,7 @@ const TEMPLATE_DESC_KEY: Record<CVTemplate, string> = {
 
 interface SavedAnswers {
   step: number;
+  hasResume: HasResume | "";
   guideLang: "en" | "de";
   jobTitle: string;
   region: ApplicationRegion | "";
@@ -66,6 +83,16 @@ interface SavedAnswers {
   themeId: string;
   /** A runner-up the visitor tapped to compare; null = our recommendation. */
   pickedTemplate: CVTemplate | null;
+}
+
+/** Forget the guide's progress and any uploaded resume (a fresh start). */
+function clearSaved(): void {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* nothing to clear */
+  }
+  clearGuideImport();
 }
 
 function loadSaved(): Partial<SavedAnswers> {
@@ -132,8 +159,25 @@ function ChoiceList<T extends string>({
 
 const CreateResumeGuide = () => {
   const { t, language, setLanguage } = useLanguage();
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const saved = useMemo(loadSaved, []);
+  // Pick up where they left off only on Back/Forward or a reload ("POP"). A click on
+  // a "create resume" button or link (PUSH/REPLACE) always starts a new guide.
+  const navigationType = useNavigationType();
+  const saved = useMemo(() => {
+    if (navigationType === "POP") return loadSaved();
+    clearSaved();
+    return {};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [hasResume, setHasResume] = useState<HasResume | "">(oneOf(HAS_RESUME, saved.hasResume));
+  /** The uploaded resume (parsed), handed to the builder on "Use template". */
+  const [imported, setImported] = useState<Partial<CVFormData> | null>(() =>
+    saved.hasResume === "yes" ? loadGuideImport() : null,
+  );
+  /** Bumped on every upload so a new file gets a fresh AI pick. */
+  const [importVersion, setImportVersion] = useState(imported ? 1 : 0);
 
   const [guideLang, setGuideLang] = useState<"en" | "de">(
     saved.guideLang === "de" || saved.guideLang === "en" ? saved.guideLang : language === "de" ? "de" : "en",
@@ -150,19 +194,25 @@ const CreateResumeGuide = () => {
   );
   // Resume where they left off, but never past the first unanswered question.
   const [step, setStep] = useState<number>(() => {
+    const wanted = typeof saved.step === "number" ? saved.step : STEP.start;
+    if (saved.hasResume === "yes") {
+      if (wanted === STEP.result && imported) return STEP.result;
+      return wanted >= STEP.upload ? STEP.upload : STEP.start;
+    }
+    if (saved.hasResume !== "no") return STEP.start;
     const firstOpen = !region ? STEP.region : !stage ? STEP.stage : !focus ? STEP.focus : STEP.result;
-    const wanted = typeof saved.step === "number" ? saved.step : 0;
-    return Math.max(0, Math.min(wanted, firstOpen));
+    if (wanted === STEP.upload) return STEP.language;
+    return Math.max(STEP.start, Math.min(wanted, firstOpen));
   });
 
   useEffect(() => {
-    const answers: SavedAnswers = { step, guideLang, jobTitle, region, stage, focus, themeId, pickedTemplate };
+    const answers: SavedAnswers = { step, hasResume, guideLang, jobTitle, region, stage, focus, themeId, pickedTemplate };
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
     } catch {
       /* storage full or blocked: the guide still works, it just won't remember */
     }
-  }, [step, guideLang, jobTitle, region, stage, focus, themeId, pickedTemplate]);
+  }, [step, hasResume, guideLang, jobTitle, region, stage, focus, themeId, pickedTemplate]);
 
   const advanceTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
@@ -192,20 +242,99 @@ const CreateResumeGuide = () => {
   };
 
   /** Record the answer, then move on by itself — no separate Next tap. */
-  const answerAndAdvance = (record: () => void) => {
+  const answerAndAdvance = (record: () => void, to?: number) => {
     record();
     const from = step;
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => {
-      setStep((s) => (s === from ? from + 1 : s));
+      setStep((s) => (s === from ? to ?? from + 1 : s));
     }, ADVANCE_DELAY_MS);
   };
 
-  const recommendation = useMemo(() => {
+  /** Where "Next" goes from the first question, and where "Back" goes from each step. */
+  const afterStart = hasResume === "yes" ? STEP.upload : STEP.language;
+  const previousStep = (from: number) =>
+    from === STEP.upload || from === STEP.language
+      ? STEP.start
+      : from === STEP.result
+        ? hasResume === "yes" ? STEP.upload : STEP.focus
+        : from - 1;
+
+  const chooseHasResume = (value: HasResume) =>
+    answerAndAdvance(() => {
+      setHasResume(value);
+      if (value === "no") {
+        // Starting fresh: forget an earlier upload so it isn't carried into the builder.
+        clearGuideImport();
+        setImported(null);
+      }
+    }, value === "yes" ? STEP.upload : STEP.language);
+
+  const onResumeUploaded = (data: Partial<CVFormData>) => {
+    saveGuideImport(data);
+    setImported(data);
+    setImportVersion((v) => v + 1);
+    setPickedTemplate(null);
+    goTo(STEP.result);
+  };
+
+  const trimmedTitle = jobTitle.trim();
+
+  // Our built-in rules: the fallback for guests and when the AI can't answer.
+  const rulesRecommendation = useMemo(() => {
+    if (hasResume === "yes") {
+      const { years, seniority } = CAREER_STAGE_PROFILE[stageFromResume(imported)];
+      return getTemplateRecommendation(years, seniority, "balanced");
+    }
     if (!stage || !focus) return null;
     const { years, seniority } = CAREER_STAGE_PROFILE[stage];
     return getTemplateRecommendation(years, seniority, focus, region || undefined);
-  }, [stage, focus, region]);
+  }, [hasResume, imported, stage, focus, region]);
+
+  // The AI pick, for signed-in users, asked once per set of answers / per upload.
+  const aiKey =
+    step === STEP.result && user
+      ? hasResume === "yes"
+        ? `upload:${importVersion}`
+        : JSON.stringify([guideLang, trimmedTitle, region, stage, focus])
+      : "";
+  const [ai, setAi] = useState<{ key: string; status: "loading" | "done" | "failed"; data?: ResumeSetupRecommendation } | null>(null);
+  const aiRequested = useRef("");
+  useEffect(() => {
+    if (!aiKey || aiRequested.current === aiKey) return;
+    if (hasResume === "yes" && !imported) return;
+    aiRequested.current = aiKey;
+    const key = aiKey;
+    setAi({ key, status: "loading" });
+    resumeAPI
+      .recommendSetup({
+        uiLanguage: language === "de" ? "de" : "en",
+        ...(hasResume === "yes"
+          ? { resume: imported }
+          : { answers: { jobTitle: trimmedTitle, region, stage, focus, language: guideLang } }),
+      })
+      .then((data) => {
+        // Ignore an answer that arrives after the answers changed again.
+        setAi((prev) => (prev?.key === key ? { key, status: "done", data } : prev));
+        if (aiRequested.current === key) {
+          if (RESUME_COLOR_THEMES.some((th) => th.id === data.theme)) setThemeId(data.theme);
+          setPickedTemplate(null);
+        }
+      })
+      .catch(() => setAi((prev) => (prev?.key === key ? { key, status: "failed" } : prev)));
+    // Only the key decides when to ask; the request reads the answers it encodes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiKey]);
+
+  const aiData = ai && ai.key === aiKey && ai.status === "done" && ai.data && ai.data.template in TEMPLATE_TITLE_KEY ? ai.data : null;
+  const aiLoading = !!aiKey && (!ai || ai.key !== aiKey || ai.status === "loading");
+
+  const recommendation = aiData
+    ? {
+        template: aiData.template as CVTemplate,
+        alternates: aiData.alternates.filter((id): id is CVTemplate => id in TEMPLATE_TITLE_KEY && id !== aiData.template),
+      }
+    : rulesRecommendation;
 
   /** Our pick first, then the runner-ups. Tapping a runner-up shows it here
    *  (preview + why it fits) instead of jumping into the builder. */
@@ -242,7 +371,6 @@ const CreateResumeGuide = () => {
   }, []);
   const previewScale = previewBoxWidth > 0 ? previewBoxWidth / A4_CSS_WIDTH : undefined;
 
-  const trimmedTitle = jobTitle.trim();
   const g =(key: string, opts?: Record<string, unknown>) => t(`resume.templateGuide.${key}`, opts);
   const templateTitle = (id: CVTemplate) => t(`landing.${TEMPLATE_TITLE_KEY[id]}`);
   const templateDescription = (id: CVTemplate) => t(`landing.${TEMPLATE_DESC_KEY[id]}`);
@@ -255,6 +383,8 @@ const CreateResumeGuide = () => {
    *  template actually shown (e.g. the ATS line only for single-column ones). */
   const whyItFits: string[] = (() => {
     if (!shownTemplate) return [];
+    // The AI's reasons are about our pick; for a runner-up fall back to the rules.
+    if (aiData && aiData.reasons.length > 0 && shownTemplate === aiData.template) return aiData.reasons;
     const tpl = shownTemplate;
     const lines: string[] = [];
     if (region === "dach") {
@@ -278,6 +408,7 @@ const CreateResumeGuide = () => {
   })();
 
   const answered =
+    (step === STEP.start && hasResume !== "") ||
     step === STEP.language ||
     step === STEP.jobTitle ||
     (step === STEP.region && region !== "") ||
@@ -286,12 +417,40 @@ const CreateResumeGuide = () => {
 
   const goCreate = (template: CVTemplate) => {
     const params = new URLSearchParams({ template, theme: themeId });
-    if (trimmedTitle) params.set("title", trimmedTitle);
+    const fromUpload = hasResume === "yes" && imported;
+    if (trimmedTitle && !fromUpload) params.set("title", trimmedTitle);
+    if (fromUpload) params.set("import", "1");
+    // Settings the AI chose (or the language picked in the questions).
+    const resumeLanguage = aiData?.resumeLanguage || (hasResume === "no" ? guideLang : "");
+    if (resumeLanguage) params.set("lang", resumeLanguage);
+    if (aiData) {
+      params.set("size", aiData.fontSize);
+      params.set("order", aiData.sectionOrder.join(","));
+    }
     navigate(`/create?${params.toString()}`);
   };
 
+  /** The AI's settings as short lines for the result screen. */
+  const chosenSettings: string[] = aiData
+    ? [
+        g("settings.language", { name: g(`languageNames.${aiData.resumeLanguage}`) }),
+        g("settings.theme", { name: t(`resume.settings.colorThemes.${themeId}`) }),
+        g(`settings.fontSize.${aiData.fontSize}`),
+        g("settings.order", {
+          order: aiData.sectionOrder
+            .slice(0, 3)
+            .map((key) => t(`resume.sections.${key}`))
+            .join(" → "),
+        }),
+      ]
+    : [];
+
   const isQuestion = step < STEP.result;
-  const progress = ((Math.min(step, QUESTION_COUNT - 1) + 1) / QUESTION_COUNT) * 100;
+  const path: readonly number[] = hasResume === "yes" ? UPLOAD_STEPS : SCRATCH_STEPS;
+  const questionIndex = Math.max(0, path.indexOf(step));
+  const questionTotal = path.length;
+  const progress = ((questionIndex + 1) / questionTotal) * 100;
+  const resultTitle = hasResume === "yes" ? (imported?.personalInfo?.professionalTitle || "").trim() : trimmedTitle;
 
   return (
     <>
@@ -319,7 +478,7 @@ const CreateResumeGuide = () => {
                 {g("badge")}
               </div>
               <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                {trimmedTitle ? g("resultTitleFor", { title: trimmedTitle }) : g("resultTitle")}
+                {resultTitle ? g("resultTitleFor", { title: resultTitle }) : g("resultTitle")}
               </h1>
             </div>
           )}
@@ -331,7 +490,7 @@ const CreateResumeGuide = () => {
               <div className="space-y-6">
                   <div aria-hidden>
                     <p className="mb-2 text-xs font-medium text-muted-foreground">
-                      {g("stepIndicator", { current: step + 1, total: QUESTION_COUNT })}
+                      {g("stepIndicator", { current: questionIndex + 1, total: questionTotal })}
                     </p>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
@@ -340,6 +499,60 @@ const CreateResumeGuide = () => {
                       />
                     </div>
                   </div>
+
+                  {step === STEP.start && (
+                    <div className="space-y-4">
+                      <div className="space-y-1">
+                        <h2 className="text-xl font-semibold sm:text-2xl">{g("haveResumeLabel")}</h2>
+                        <p className="text-sm text-muted-foreground">{g("haveResumeSubtitle")}</p>
+                      </div>
+                      <ChoiceList
+                        label={g("haveResumeLabel")}
+                        columns={2}
+                        value={hasResume}
+                        options={HAS_RESUME.map((id) => ({
+                          id,
+                          title: g(`haveResume.${id}.title`),
+                          hint: g(`haveResume.${id}.hint`),
+                        }))}
+                        onSelect={chooseHasResume}
+                      />
+                    </div>
+                  )}
+
+                  {step === STEP.upload && (
+                    <div className="space-y-4">
+                      <div className="space-y-1">
+                        <h2 className="text-xl font-semibold sm:text-2xl">{g("uploadLabel")}</h2>
+                        <p className="text-sm text-muted-foreground">{g("uploadSubtitle")}</p>
+                      </div>
+                      {user ? (
+                        <ResumeUpload quiet onDataParsed={onResumeUploaded} />
+                      ) : (
+                        <div className="rounded-xl border border-dashed bg-muted/30 p-6 text-center">
+                          <p className="font-semibold">{g("uploadSignInTitle")}</p>
+                          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{g("uploadSignInBody")}</p>
+                          <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+                            <Button asChild>
+                              <Link to="/login?redirect=%2Fcreate%2Fstart">{g("signIn")}</Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                              <Link to="/signup?redirect=%2Fcreate%2Fstart">{g("signUp")}</Link>
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          chooseHasResume("no");
+                        }}
+                        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      >
+                        {g("noFileInstead")}
+                      </button>
+                    </div>
+                  )}
 
                   {step === STEP.language && (
                     <div className="space-y-4">
@@ -467,8 +680,8 @@ const CreateResumeGuide = () => {
                   )}
 
                   <div className="flex items-center justify-between gap-3 border-t pt-4">
-                    {step > 0 ? (
-                      <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} className="gap-1 text-muted-foreground">
+                    {step > STEP.start ? (
+                      <Button type="button" variant="ghost" onClick={() => goTo(previousStep(step))} className="gap-1 text-muted-foreground">
                         <ChevronLeft className="h-4 w-4" />
                         {t("common.back")}
                       </Button>
@@ -481,7 +694,7 @@ const CreateResumeGuide = () => {
                       <Button
                         type="button"
                         variant={step === STEP.jobTitle && !trimmedTitle ? "outline" : "default"}
-                        onClick={() => goTo(step + 1)}
+                        onClick={() => goTo(step === STEP.start ? afterStart : step + 1)}
                         className="gap-1"
                       >
                         {step === STEP.jobTitle && !trimmedTitle ? g("jobTitleSkip") : t("common.next")}
@@ -498,7 +711,19 @@ const CreateResumeGuide = () => {
             </>
           )}
 
-          {step === STEP.result && recommendation && shownTemplate && (
+          {step === STEP.result && aiLoading && (
+            <div className="flex flex-col items-center justify-center gap-3 py-20 text-center" role="status" aria-live="polite">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
+              </div>
+              <p className="text-lg font-semibold">{g("aiThinking")}</p>
+              <p className="max-w-md text-sm text-muted-foreground">
+                {g("aiThinkingHint", { source: g(hasResume === "yes" ? "aiSourceResume" : "aiSourceAnswers") })}
+              </p>
+            </div>
+          )}
+
+          {step === STEP.result && !aiLoading && recommendation && shownTemplate && (
             <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-10">
               {/* Left: the template, big enough to actually read. Stays put on desktop. */}
               <div ref={previewCardRef} className="lg:sticky lg:top-24">
@@ -520,8 +745,9 @@ const CreateResumeGuide = () => {
                       <p className="text-sm text-muted-foreground">{templateDescription(shownTemplate)}</p>
                     </div>
                     {shownTemplate === recommendation.template && (
-                      <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                        {g("recommendedBadge")}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                        {aiData && <Sparkles className="h-3 w-3" />}
+                        {aiData ? g("aiBadge") : g("recommendedBadge")}
                       </span>
                     )}
                   </div>
@@ -530,6 +756,12 @@ const CreateResumeGuide = () => {
 
               {/* Right: why it fits, colour, continue, and the alternatives to compare. */}
               <div className="space-y-7">
+                {hasResume === "yes" && imported && (
+                  <p className="flex items-center gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm font-medium text-foreground">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                    {g("importedNote")}
+                  </p>
+                )}
                 {(whyItFits.length > 0 || templateFeatures.length > 0) && (
                   <div className="grid gap-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:grid-cols-2 sm:p-6 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                     {[
@@ -550,6 +782,24 @@ const CreateResumeGuide = () => {
                           </ul>
                         </div>
                       ))}
+                  </div>
+                )}
+
+                {chosenSettings.length > 0 && (
+                  <div className="rounded-2xl border bg-muted/30 p-5">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden />
+                      {g("settingsTitle")}
+                    </p>
+                    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {chosenSettings.map((line) => (
+                        <li key={line} className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-xs text-muted-foreground">{g("settingsHint")}</p>
                   </div>
                 )}
 
@@ -629,7 +879,7 @@ const CreateResumeGuide = () => {
                 )}
 
                 <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-                  <Button variant="ghost" size="sm" className="gap-1 self-start text-muted-foreground" onClick={() => goTo(STEP.focus)}>
+                  <Button variant="ghost" size="sm" className="gap-1 self-start text-muted-foreground" onClick={() => goTo(previousStep(STEP.result))}>
                     <ChevronLeft className="h-4 w-4" />
                     {t("common.back")}
                   </Button>

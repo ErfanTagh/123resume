@@ -300,7 +300,8 @@ export const CVFormContainer = ({ initialData, editId }: CVFormContainerProps) =
     });
   }, [form]);
 
-  // When creating a new resume, prefill personal info from logged-in user
+  // When creating a new resume, prefill personal info from logged-in user —
+  // only empty fields, so a resume uploaded in the guide keeps its own name and email.
   useEffect(() => {
     if (editId || !user) return;
 
@@ -308,9 +309,9 @@ export const CVFormContainer = ({ initialData, editId }: CVFormContainerProps) =
       ...current,
       personalInfo: {
         ...current.personalInfo,
-        firstName: user.first_name || current.personalInfo.firstName,
-        lastName: user.last_name || current.personalInfo.lastName,
-        email: user.email || current.personalInfo.email,
+        firstName: current.personalInfo.firstName || user.first_name || "",
+        lastName: current.personalInfo.lastName || user.last_name || "",
+        email: current.personalInfo.email || user.email || "",
       },
     }));
   }, [editId, user, form]);

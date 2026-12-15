@@ -2,16 +2,67 @@
 Resume parsing views
 """
 import logging
+from datetime import date
 
 from django.conf import settings
+from django.core.cache import cache
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes, parser_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
-from ..billing import GROUP_WRITING, ai_allowance
+from ..billing import GROUP_WRITING, ai_allowance, has_pro
 
 logger = logging.getLogger(__name__)
+
+# Picking a template is part of getting started, so it doesn't use a free AI
+# allowance; this cap only stops a script from running up the AI bill.
+SETUP_DAILY_LIMIT = 20
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def recommend_resume_setup(request):
+    """
+    AI pick of the template and settings for a new resume.
+
+    POST /api/resumes/setup/recommend/
+    Body: {"uiLanguage": "en"|"de", "answers": {jobTitle, region, stage, focus, language}?,
+           "resume": <parsed CVFormData>?}
+    Returns: {template, alternates, theme, resumeLanguage, fontSize, sectionOrder, reasons}.
+    503 when AI isn't configured and 502 when the model fails; the guide then
+    falls back to its built-in rules.
+    """
+    if not settings.AI_ENABLED:
+        return Response({"error": "AI is not available."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+    answers = request.data.get("answers")
+    resume = request.data.get("resume")
+    if not isinstance(answers, dict) and not isinstance(resume, dict):
+        return Response({"error": "Send your answers or a resume."}, status=status.HTTP_400_BAD_REQUEST)
+
+    key = f"resume-setup:{request.user.id}:{date.today().isoformat()}"
+    used = cache.get(key, 0)
+    if used >= SETUP_DAILY_LIMIT:
+        return Response(
+            {"error": "Too many template suggestions today. Please try again tomorrow."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    cache.set(key, used + 1, 60 * 60 * 26)
+
+    try:
+        from ..resume_ai_setup import recommend_resume_setup as recommend
+
+        result = recommend(
+            ui_language=str(request.data.get("uiLanguage") or "en"),
+            answers=answers if isinstance(answers, dict) else None,
+            resume=resume if isinstance(resume, dict) else None,
+            pro=has_pro(request.user.id),
+        )
+    except Exception as e:  # model error or unusable answer
+        logger.warning("resume setup recommendation failed: %s", e)
+        return Response({"error": "Couldn't get a suggestion right now."}, status=status.HTTP_502_BAD_GATEWAY)
+    return Response(result)
 
 
 @api_view(['POST'])

@@ -10,6 +10,11 @@ import { RESUME_ACCENT_DEFAULT, RESUME_BODY_GRAY, RESUME_TITLE_GRAY } from "@/li
 import { getResumeThemeAccent } from "@/lib/resumeColorThemes";
 
 import { DEFAULT_SECTION_ORDER } from "@/lib/defaultSectionOrder";
+import { loadGuideImport } from "@/lib/createGuideHandoff";
+
+/** Section-title languages the templates support (resumeSectionHeadings.ts). */
+const RESUME_LANGUAGES = ["en", "de", "es", "fr", "it", "pt", "tr"];
+const FONT_SIZES = ["small", "medium", "large"] as const;
 
 const createEmptyCVFormData = (): CVFormData => ({
   personalInfo: {
@@ -123,6 +128,11 @@ const CreateResume = () => {
   const themeParam = searchParams.get("theme") || undefined;
   // Target job typed in the guide; becomes the resume headline.
   const titleParam = (searchParams.get("title") || "").trim().slice(0, 80);
+  // Settings the guide's AI chose, and a resume uploaded in the guide.
+  const langParam = searchParams.get("lang") || "";
+  const sizeParam = searchParams.get("size") || "";
+  const orderParam = searchParams.get("order") || "";
+  const importParam = searchParams.get("import") === "1";
 
   const [initialData, setInitialData] = useState<CVFormData | undefined>(
     undefined,
@@ -139,7 +149,18 @@ const CreateResume = () => {
     if (editId || !templateParam) return undefined;
     const validTemplates = ['modern', 'classic', 'creative', 'minimal', 'latex', 'starRover', 'slateCopper', 'prism'];
     const template = validTemplates.includes(templateParam) ? templateParam : 'modern';
-    const dataWithTemplate = createEmptyCVFormData();
+    const empty = createEmptyCVFormData();
+    // Content from an uploaded resume; the design always comes from the guide.
+    const imported = importParam ? loadGuideImport() : null;
+    const dataWithTemplate: CVFormData = imported
+      ? {
+          ...empty,
+          ...imported,
+          personalInfo: { ...empty.personalInfo, ...(imported.personalInfo || {}) },
+          sectionOrder: empty.sectionOrder,
+          styling: empty.styling,
+        } as CVFormData
+      : empty;
     dataWithTemplate.template = template as CVFormData['template'];
     if (titleParam) {
       dataWithTemplate.personalInfo = { ...dataWithTemplate.personalInfo, professionalTitle: titleParam };
@@ -154,8 +175,20 @@ const CreateResume = () => {
         linkColor: accent,
       };
     }
+    if (RESUME_LANGUAGES.includes(langParam)) {
+      dataWithTemplate.styling = { ...dataWithTemplate.styling, resumeLanguage: langParam };
+    }
+    if ((FONT_SIZES as readonly string[]).includes(sizeParam)) {
+      dataWithTemplate.styling = { ...dataWithTemplate.styling, fontSize: sizeParam as (typeof FONT_SIZES)[number] };
+    }
+    const order = orderParam.split(",").filter((key) => (DEFAULT_SECTION_ORDER as readonly string[]).includes(key));
+    if (order.length > 0) {
+      dataWithTemplate.sectionOrder = [
+        ...new Set([...order, ...DEFAULT_SECTION_ORDER]),
+      ];
+    }
     return dataWithTemplate;
-  }, [editId, templateParam, themeParam, titleParam]);
+  }, [editId, templateParam, themeParam, titleParam, langParam, sizeParam, orderParam, importParam]);
 
   useEffect(() => {
     if (!editId) {

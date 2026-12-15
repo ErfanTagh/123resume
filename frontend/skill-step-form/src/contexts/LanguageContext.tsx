@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-
-type Language = 'en' | 'de';
+import { LANGUAGE_KEY, savedLanguage, type Language } from '@/i18n/config';
 
 interface LanguageContextType {
   language: Language;
@@ -13,46 +12,18 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { i18n, t } = useTranslation();
-  
-  // Function to detect browser language
-  const detectBrowserLanguage = (): Language => {
-    // Check if user has a saved preference first
-    const savedLanguage = localStorage.getItem('i18nextLng') as Language;
-    if (savedLanguage === 'en' || savedLanguage === 'de') {
-      return savedLanguage;
-    }
-    
-    // Detect from browser language
-    const browserLang = navigator.language || (navigator as any).userLanguage || 'en';
-    const langCode = browserLang.split('-')[0].toLowerCase();
-    
-    // Set German for German users, English for everyone else
-    return langCode === 'de' ? 'de' : 'en';
-  };
 
-  const [language, setLanguageState] = useState<Language>(() => {
-    // Initialize with detected language on first render
-    return detectBrowserLanguage();
-  });
-
-  useEffect(() => {
-    // Initialize language from localStorage or browser on mount
-    const detectedLang = detectBrowserLanguage();
-    
-    // Update state and i18n
-    setLanguageState(detectedLang);
-    i18n.changeLanguage(detectedLang);
-    
-    // Save to localStorage if not already saved
-    if (!localStorage.getItem('i18nextLng')) {
-      localStorage.setItem('i18nextLng', detectedLang);
-    }
-  }, [i18n]);
+  // English by default; German only once the visitor picks it (i18n starts with the same value).
+  const [language, setLanguageState] = useState<Language>(savedLanguage);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     i18n.changeLanguage(lang);
-    localStorage.setItem('i18nextLng', lang);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, lang);
+    } catch {
+      // Private mode etc.: the choice just isn't remembered.
+    }
   };
 
   return (

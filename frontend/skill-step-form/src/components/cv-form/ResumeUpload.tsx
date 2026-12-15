@@ -14,9 +14,11 @@ const DONE_HOLD_MS = 700;
 interface ResumeUploadProps {
   onDataParsed: (data: Partial<CVFormData>) => void;
   onClose?: () => void;
+  /** Skip the "form has been pre-filled" toast (the guide has no form yet). */
+  quiet?: boolean;
 }
 
-export const ResumeUpload = ({ onDataParsed, onClose }: ResumeUploadProps) => {
+export const ResumeUpload = ({ onDataParsed, onClose, quiet = false }: ResumeUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [parseDone, setParseDone] = useState(false);
   const [error, setError] = useState('');
@@ -75,10 +77,12 @@ export const ResumeUpload = ({ onDataParsed, onClose }: ResumeUploadProps) => {
       // Merge parsed data with existing form structure
       onDataParsed(parsedData as Partial<CVFormData>);
       
-      toast({
-        title: "Resume Parsed Successfully!",
-        description: "Your resume has been analyzed and the form has been pre-filled. Please review and edit as needed.",
-      });
+      if (!quiet) {
+        toast({
+          title: "Resume Parsed Successfully!",
+          description: "Your resume has been analyzed and the form has been pre-filled. Please review and edit as needed.",
+        });
+      }
 
       // Reset file selection
       setSelectedFile(null);

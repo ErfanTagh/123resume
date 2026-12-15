@@ -44,6 +44,7 @@ urlpatterns = [
     path('resumes/', views.resume_list, name='resume-list'),
     path('resumes/signature/', views.resume_signature, name='resume-signature'),  # Must come before <str:pk> pattern
     path('resumes/parse/', views.parse_resume, name='resume-parse'),  # Must come before <str:pk> pattern
+    path('resumes/setup/recommend/', views.recommend_resume_setup, name='resume-setup-recommend'),
     path('resumes/<str:resume_id>/pdf/', views.generate_resume_pdf, name='resume-pdf'),
     path('resumes/<str:resume_id>/match/', views.match_resume_to_job, name='resume-match'),
     path('resumes/<str:resume_id>/cover-letter/', views.generate_resume_cover_letter, name='resume-cover-letter'),

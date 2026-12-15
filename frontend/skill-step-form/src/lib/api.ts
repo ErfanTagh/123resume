@@ -1103,7 +1103,44 @@ export const resumeAPI = {
     // Convert snake_case back to camelCase
     return snakeToCamelObject(parsedData);
   },
+
+  /**
+   * AI pick of the template and settings for a new resume, from the guide's
+   * answers and/or an uploaded (parsed) resume. Signed-in users only.
+   */
+  recommendSetup: async (input: {
+    uiLanguage: "en" | "de";
+    answers?: ResumeSetupAnswers;
+    resume?: unknown;
+  }): Promise<ResumeSetupRecommendation> => {
+    const makeRequest = () =>
+      fetch(`${API_BASE_URL}/resumes/setup/recommend/`, {
+        method: "POST",
+        headers: createHeaders(true, true),
+        body: JSON.stringify(input),
+      });
+    const response = await makeRequest();
+    return handleResponse(response, makeRequest) as Promise<ResumeSetupRecommendation>;
+  },
 };
+
+export interface ResumeSetupAnswers {
+  jobTitle?: string;
+  region?: string;
+  stage?: string;
+  focus?: string;
+  language?: string;
+}
+
+export interface ResumeSetupRecommendation {
+  template: string;
+  alternates: string[];
+  theme: string;
+  resumeLanguage: string;
+  fontSize: "small" | "medium" | "large";
+  sectionOrder: string[];
+  reasons: string[];
+}
 
 // ============================================
 // Job Application Tracker

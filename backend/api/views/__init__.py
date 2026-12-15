@@ -8,7 +8,7 @@ from .resume_views import (
     public_resume_detail,
     resume_public_profile_toggle,
 )
-from .parse_views import parse_resume
+from .parse_views import parse_resume, recommend_resume_setup
 from .health_views import health_check
 from .pdf_views import generate_resume_pdf
 from .blog_views import blog_post_list, blog_post_detail
@@ -29,6 +29,7 @@ __all__ = [
     'public_resume_detail',
     'resume_public_profile_toggle',
     'parse_resume',
+    'recommend_resume_setup',
     'health_check',
     'generate_resume_pdf',
     'blog_post_list',

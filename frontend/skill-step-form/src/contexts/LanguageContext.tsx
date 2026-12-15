@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGE_KEY, savedLanguage, type Language } from '@/i18n/config';
+import { LANGUAGE_KEY, initialLanguage, savedLanguage, type Language } from '@/i18n/config';
 
 interface LanguageContextType {
   language: Language;
@@ -13,8 +13,18 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { i18n, t } = useTranslation();
 
-  // English by default; German only once the visitor picks it (i18n starts with the same value).
-  const [language, setLanguageState] = useState<Language>(savedLanguage);
+  // English by default; German only once the visitor picks it. Starts with i18n's
+  // first language: English while a prerendered page hydrates, see initialLanguage.
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+
+  // After hydrating a prerendered (English) page, switch to the saved language.
+  useEffect(() => {
+    const saved = savedLanguage();
+    if (saved !== i18n.language) {
+      setLanguageState(saved);
+      i18n.changeLanguage(saved);
+    }
+  }, [i18n]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);

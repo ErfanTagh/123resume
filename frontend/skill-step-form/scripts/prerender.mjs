@@ -52,15 +52,19 @@ const MIME = {
   ".ttf": "font/ttf",
 };
 
-// Static server: serve real files, fall back to index.html for SPA routes.
-function startServer() {
+// Static server: serve real files, fall back to the app shell for SPA routes.
+// The shell is the built index.html as read before any route is prerendered:
+// dist/index.html becomes the prerendered home page after the first route.
+function startServer(shell) {
   return new Promise((resolve) => {
     const server = createServer(async (req, res) => {
       try {
         const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
         let filePath = join(DIST, urlPath);
         if (!extname(filePath) || !existsSync(filePath)) {
-          filePath = join(DIST, "index.html");
+          res.setHeader("Content-Type", "text/html");
+          res.end(shell);
+          return;
         }
         const body = await readFile(filePath);
         res.setHeader("Content-Type", MIME[extname(filePath)] || "application/octet-stream");
@@ -74,13 +78,37 @@ function startServer() {
   });
 }
 
+/**
+ * Runs in the page: makes the rendered DOM hydratable, returns the page's HTML.
+ *
+ * - `{first} {last}` renders as adjacent text nodes, which HTML serializes as
+ *   one string; hydration then compares "Alex" with "Alex Martinez" and fails.
+ *   React's own server rendering puts an empty comment between them, and
+ *   hydration skips it, so do the same.
+ * - Stamps #root with the route, so main.tsx hydrates only matching markup
+ *   (see src/lib/prerender.ts).
+ */
+function prepareForHydration(route) {
+  const root = document.getElementById("root");
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  for (const text of texts) {
+    if (text.nextSibling && text.nextSibling.nodeType === Node.TEXT_NODE) {
+      text.after(document.createComment(" "));
+    }
+  }
+  root.setAttribute("data-prerendered-route", route);
+  return document.documentElement.outerHTML;
+}
+
 async function run() {
   if (!existsSync(join(DIST, "index.html"))) {
     console.error("[prerender] dist/index.html not found — run vite build first.");
     process.exit(1);
   }
 
-  const server = await startServer();
+  const server = await startServer(await readFile(join(DIST, "index.html")));
   const browser = await puppeteer.launch({
     headless: "new",
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
@@ -97,7 +125,7 @@ async function run() {
         });
         // Give React a beat to finish painting.
         await new Promise((r) => setTimeout(r, 400));
-        const html = "<!DOCTYPE html>" + (await page.evaluate(() => document.documentElement.outerHTML));
+        const html = "<!DOCTYPE html>" + (await page.evaluate(prepareForHydration, route));
 
         const outDir = route === "/" ? DIST : join(DIST, route);
         await mkdir(outDir, { recursive: true });

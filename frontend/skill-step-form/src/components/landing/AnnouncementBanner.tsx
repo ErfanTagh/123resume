@@ -11,13 +11,15 @@ const DISMISS_KEY = "landing_banner_extension_dismissed";
  * localStorage so it stays dismissed for that visitor).
  */
 export const AnnouncementBanner = () => {
-  const [open, setOpen] = useState(false);
+  // Open on the first render, like the prerendered page (a fresh visitor), so
+  // hydration matches; a dismissed banner closes right after.
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
     try {
-      setOpen(localStorage.getItem(DISMISS_KEY) !== "1");
+      if (localStorage.getItem(DISMISS_KEY) === "1") setOpen(false);
     } catch {
-      setOpen(true);
+      /* ignore */
     }
   }, []);
 

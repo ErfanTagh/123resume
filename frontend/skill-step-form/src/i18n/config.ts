@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 
 import enTranslations from './locales/en.json';
 import deTranslations from './locales/de.json';
+import { hydratesPrerenderedPage } from '@/lib/prerender';
 
 export type Language = 'en' | 'de';
 
@@ -22,6 +23,15 @@ export const savedLanguage = (): Language => {
   }
 };
 
+/**
+ * The language of the first render. Prerendered pages are English, so when one
+ * is hydrated the app starts in English and LanguageProvider switches to the
+ * saved language right after hydration (otherwise German text would not match
+ * the prerendered HTML).
+ */
+export const initialLanguage = (): Language =>
+  hydratesPrerenderedPage() ? 'en' : savedLanguage();
+
 const resources = {
   en: {
     translation: enTranslations,
@@ -33,7 +43,7 @@ const resources = {
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: savedLanguage(),
+  lng: initialLanguage(),
   fallbackLng: 'en',
   supportedLngs: ['en', 'de'],
   defaultNS: 'translation',
